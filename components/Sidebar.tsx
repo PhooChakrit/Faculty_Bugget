@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useMe } from "@/lib/use-current-actor";
 import {
   User,
   LogOut,
@@ -14,6 +15,7 @@ import {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const me = useMe();
   const menuItems = [
     { icon: Home, label: "หน้าหลัก", href: "/" },
     { icon: FileText, label: "ข้อมูลโครงการ", href: "/projects" },
@@ -53,12 +55,19 @@ export function Sidebar() {
           <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
             <User className="w-4 h-4" />
           </div>
-          <span className="text-sm">นายชาคริต ตั้งภาณุพงศ์</span>
+          <span className="text-sm truncate" title={me?.user?.email}>
+            {me?.user ? me.user.name : "ยังไม่ได้เข้าสู่ระบบ"}
+          </span>
         </div>
-        <button className="flex items-center gap-3 mt-2 text-sm opacity-80 hover:opacity-100 transition-opacity">
-          <LogOut className="w-4 h-4" />
-          <span>ออกจากระบบ</span>
-        </button>
+        {me?.user && (
+          <a
+            href="/logout"
+            className="flex items-center gap-3 mt-2 text-sm opacity-80 hover:opacity-100 transition-opacity"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>ออกจากระบบ</span>
+          </a>
+        )}
       </div>
     </aside>
   );

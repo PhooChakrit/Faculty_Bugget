@@ -26,6 +26,8 @@ model User {
   budgetRevisionActionLogs      BudgetRevisionActionLog[]
   departmentHeadAssignments     DepartmentHeadAssignment[] @relation("DepartmentHeadUser")
   departmentHeadAssignmentsMade DepartmentHeadAssignment[] @relation("DepartmentHeadAssignedBy")
+  roleAssignments               UserRoleAssignment[]       @relation("RoleAssignmentUser")
+  roleAssignmentsMade           UserRoleAssignment[]       @relation("RoleAssignmentAssignedBy")
 }
 
 model DepartmentHeadAssignment {
@@ -481,4 +483,81 @@ enum NotificationType {
   FINANCE
   PLANNING
   PHYSICAL
+}
+
+// ---------- บุคลากรจากตาราง STAFF ของคณะ (acadservice_export.php) ----------
+// sync ทุกเดือนแบบล้างแล้วใส่ใหม่ทั้งตาราง — ห้ามแก้ข้อมูลในตารางนี้เอง เพราะจะถูกทับ
+// ชื่อคอลัมน์ใน DB ตรงกับตาราง STAFF ต้นทาง
+
+model FacultyStaff {
+  // รหัสพนักงาน
+  staffId    String   @id @map("STAFF_id")
+  // ชื่อ
+  firstName  String   @map("STAFF_fName")
+  // นามสกุล
+  lastName   String   @map("STAFF_lName")
+  // อีเมล
+  email      String   @map("STAFF_email")
+  // 0 = ไม่มีสถานะ, 1 = อาจารย์, 2 = เจ้าหน้าที่
+  userType   Int      @map("UserType")
+  // ภาควิชา — หาจาก AFF_DEPT + AFFILIATION ตอน export
+  department String?  @map("AFF_name")
+  syncedAt   DateTime
+
+  @@index([email])
+  @@map("faculty_staff")
+}
+
+enum FacultySyncStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+model FacultySyncLog {
+  id         String            @id @default(cuid())
+  status     FacultySyncStatus @default(RUNNING)
+  trigger    String
+  received   Int               @default(0)
+  saved      Int               @default(0)
+  error      String?
+  startedAt  DateTime          @default(now())
+  finishedAt DateTime?
+
+  @@index([startedAt])
+}
+
+// ---------- log การเข้าระบบผ่านหน้ากลาง (/callback) ----------
+// เก็บทุกครั้งทั้งสำเร็จและไม่สำเร็จ ไว้ตรวจย้อนหลังกรณีมีคนปลอมข้อมูล
+model SsoLoginLog {
+  id        String   @id @default(cuid())
+  staffId   String?
+  email     String?
+  userId    String?
+  success   Boolean
+  reason    String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([staffId])
+}
+
+// ---------- บทบาทของผู้ใช้จริง (ใช้เมื่อ AUTH_REQUIRED=true) ----------
+// role ใช้ชื่อเดียวกับ actorRoles ใน lib/mock-actors.ts เช่น "งานวิจัย", "งานคลัง"
+// ทุกคนมีบทบาท "USER" อยู่แล้วโดยไม่ต้องบันทึก
+// หัวหน้าภาค ("ภาควิชาวิทยาศาสตร์") ได้จาก DepartmentHeadAssignment อัตโนมัติ
+model UserRoleAssignment {
+  id               String   @id @default(cuid())
+  userId           String
+  role             String
+  assignedByUserId String?
+  createdAt        DateTime @default(now())
+
+  user           User  @relation("RoleAssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  assignedByUser User? @relation("RoleAssignmentAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, role])
+  @@index([role])
 }

@@ -195,6 +195,8 @@ export type UserWhereInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogListRelationFilter
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentListRelationFilter
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentListRelationFilter
+  roleAssignments?: Prisma.UserRoleAssignmentListRelationFilter
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -216,6 +218,8 @@ export type UserOrderByWithRelationInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogOrderByRelationAggregateInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentOrderByRelationAggregateInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentOrderByRelationAggregateInput
+  roleAssignments?: Prisma.UserRoleAssignmentOrderByRelationAggregateInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -240,6 +244,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogListRelationFilter
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentListRelationFilter
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentListRelationFilter
+  roleAssignments?: Prisma.UserRoleAssignmentListRelationFilter
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -283,6 +289,8 @@ export type UserCreateInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -304,6 +312,8 @@ export type UserUncheckedCreateInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUpdateInput = {
@@ -325,6 +335,8 @@ export type UserUpdateInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -346,6 +358,8 @@ export type UserUncheckedUpdateInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -612,6 +626,36 @@ export type UserUpdateOneWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type UserCreateNestedOneWithoutRoleAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoleAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutRoleAssignmentsMadeInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsMadeInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoleAssignmentsMadeInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRoleAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoleAssignmentsInput
+  upsert?: Prisma.UserUpsertWithoutRoleAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRoleAssignmentsInput, Prisma.UserUpdateWithoutRoleAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutRoleAssignmentsInput>
+}
+
+export type UserUpdateOneWithoutRoleAssignmentsMadeNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsMadeInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsMadeInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoleAssignmentsMadeInput
+  upsert?: Prisma.UserUpsertWithoutRoleAssignmentsMadeInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRoleAssignmentsMadeInput, Prisma.UserUpdateWithoutRoleAssignmentsMadeInput>, Prisma.UserUncheckedUpdateWithoutRoleAssignmentsMadeInput>
+}
+
 export type UserCreateWithoutDepartmentHeadAssignmentsInput = {
   id?: string
   email: string
@@ -630,6 +674,8 @@ export type UserCreateWithoutDepartmentHeadAssignmentsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionCreateNestedManyWithoutApplierInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutDepartmentHeadAssignmentsInput = {
@@ -650,6 +696,8 @@ export type UserUncheckedCreateWithoutDepartmentHeadAssignmentsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApplierInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutDepartmentHeadAssignmentsInput = {
@@ -675,6 +723,8 @@ export type UserCreateWithoutDepartmentHeadAssignmentsMadeInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionCreateNestedManyWithoutApplierInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutDepartmentHeadAssignmentsMadeInput = {
@@ -695,6 +745,8 @@ export type UserUncheckedCreateWithoutDepartmentHeadAssignmentsMadeInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApplierInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutDepartmentHeadAssignmentsMadeInput = {
@@ -731,6 +783,8 @@ export type UserUpdateWithoutDepartmentHeadAssignmentsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUpdateManyWithoutApplierNestedInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepartmentHeadAssignmentsInput = {
@@ -751,6 +805,8 @@ export type UserUncheckedUpdateWithoutDepartmentHeadAssignmentsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApplierNestedInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUpsertWithoutDepartmentHeadAssignmentsMadeInput = {
@@ -782,6 +838,8 @@ export type UserUpdateWithoutDepartmentHeadAssignmentsMadeInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUpdateManyWithoutApplierNestedInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepartmentHeadAssignmentsMadeInput = {
@@ -802,6 +860,8 @@ export type UserUncheckedUpdateWithoutDepartmentHeadAssignmentsMadeInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApplierNestedInput
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutProjectsAsCoLeaderInput = {
@@ -822,6 +882,8 @@ export type UserCreateWithoutProjectsAsCoLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectsAsCoLeaderInput = {
@@ -842,6 +904,8 @@ export type UserUncheckedCreateWithoutProjectsAsCoLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectsAsCoLeaderInput = {
@@ -867,6 +931,8 @@ export type UserCreateWithoutProjectsAsLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectsAsLeaderInput = {
@@ -887,6 +953,8 @@ export type UserUncheckedCreateWithoutProjectsAsLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectsAsLeaderInput = {
@@ -923,6 +991,8 @@ export type UserUpdateWithoutProjectsAsCoLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsAsCoLeaderInput = {
@@ -943,6 +1013,8 @@ export type UserUncheckedUpdateWithoutProjectsAsCoLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUpsertWithoutProjectsAsLeaderInput = {
@@ -974,6 +1046,8 @@ export type UserUpdateWithoutProjectsAsLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsAsLeaderInput = {
@@ -994,6 +1068,8 @@ export type UserUncheckedUpdateWithoutProjectsAsLeaderInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutRoleCompletionsInput = {
@@ -1014,6 +1090,8 @@ export type UserCreateWithoutRoleCompletionsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutRoleCompletionsInput = {
@@ -1034,6 +1112,8 @@ export type UserUncheckedCreateWithoutRoleCompletionsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutRoleCompletionsInput = {
@@ -1070,6 +1150,8 @@ export type UserUpdateWithoutRoleCompletionsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleCompletionsInput = {
@@ -1090,6 +1172,8 @@ export type UserUncheckedUpdateWithoutRoleCompletionsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutStatusRecordsInput = {
@@ -1110,6 +1194,8 @@ export type UserCreateWithoutStatusRecordsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutStatusRecordsInput = {
@@ -1130,6 +1216,8 @@ export type UserUncheckedCreateWithoutStatusRecordsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutStatusRecordsInput = {
@@ -1166,6 +1254,8 @@ export type UserUpdateWithoutStatusRecordsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStatusRecordsInput = {
@@ -1186,6 +1276,8 @@ export type UserUncheckedUpdateWithoutStatusRecordsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutStatusActionLogsInput = {
@@ -1206,6 +1298,8 @@ export type UserCreateWithoutStatusActionLogsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutStatusActionLogsInput = {
@@ -1226,6 +1320,8 @@ export type UserUncheckedCreateWithoutStatusActionLogsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutStatusActionLogsInput = {
@@ -1262,6 +1358,8 @@ export type UserUpdateWithoutStatusActionLogsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStatusActionLogsInput = {
@@ -1282,6 +1380,8 @@ export type UserUncheckedUpdateWithoutStatusActionLogsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutBudgetRevisionsCreatedInput = {
@@ -1302,6 +1402,8 @@ export type UserCreateWithoutBudgetRevisionsCreatedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetRevisionsCreatedInput = {
@@ -1322,6 +1424,8 @@ export type UserUncheckedCreateWithoutBudgetRevisionsCreatedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetRevisionsCreatedInput = {
@@ -1347,6 +1451,8 @@ export type UserCreateWithoutBudgetRevisionsReviewedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetRevisionsReviewedInput = {
@@ -1367,6 +1473,8 @@ export type UserUncheckedCreateWithoutBudgetRevisionsReviewedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetRevisionsReviewedInput = {
@@ -1392,6 +1500,8 @@ export type UserCreateWithoutBudgetRevisionsApprovedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetRevisionsApprovedInput = {
@@ -1412,6 +1522,8 @@ export type UserUncheckedCreateWithoutBudgetRevisionsApprovedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetRevisionsApprovedInput = {
@@ -1437,6 +1549,8 @@ export type UserCreateWithoutBudgetRevisionsAppliedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetRevisionsAppliedInput = {
@@ -1457,6 +1571,8 @@ export type UserUncheckedCreateWithoutBudgetRevisionsAppliedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetRevisionsAppliedInput = {
@@ -1493,6 +1609,8 @@ export type UserUpdateWithoutBudgetRevisionsCreatedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetRevisionsCreatedInput = {
@@ -1513,6 +1631,8 @@ export type UserUncheckedUpdateWithoutBudgetRevisionsCreatedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUpsertWithoutBudgetRevisionsReviewedInput = {
@@ -1544,6 +1664,8 @@ export type UserUpdateWithoutBudgetRevisionsReviewedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetRevisionsReviewedInput = {
@@ -1564,6 +1686,8 @@ export type UserUncheckedUpdateWithoutBudgetRevisionsReviewedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUpsertWithoutBudgetRevisionsApprovedInput = {
@@ -1595,6 +1719,8 @@ export type UserUpdateWithoutBudgetRevisionsApprovedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetRevisionsApprovedInput = {
@@ -1615,6 +1741,8 @@ export type UserUncheckedUpdateWithoutBudgetRevisionsApprovedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUpsertWithoutBudgetRevisionsAppliedInput = {
@@ -1646,6 +1774,8 @@ export type UserUpdateWithoutBudgetRevisionsAppliedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetRevisionsAppliedInput = {
@@ -1666,6 +1796,8 @@ export type UserUncheckedUpdateWithoutBudgetRevisionsAppliedInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutBudgetRevisionActionLogsInput = {
@@ -1686,6 +1818,8 @@ export type UserCreateWithoutBudgetRevisionActionLogsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionCreateNestedManyWithoutApplierInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetRevisionActionLogsInput = {
@@ -1706,6 +1840,8 @@ export type UserUncheckedCreateWithoutBudgetRevisionActionLogsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApplierInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetRevisionActionLogsInput = {
@@ -1742,6 +1878,8 @@ export type UserUpdateWithoutBudgetRevisionActionLogsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUpdateManyWithoutApplierNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetRevisionActionLogsInput = {
@@ -1762,6 +1900,8 @@ export type UserUncheckedUpdateWithoutBudgetRevisionActionLogsInput = {
   budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApplierNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1782,6 +1922,8 @@ export type UserCreateWithoutNotificationsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1802,6 +1944,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1838,6 +1982,8 @@ export type UserUpdateWithoutNotificationsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1858,6 +2004,216 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
   departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
   departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+}
+
+export type UserCreateWithoutRoleAssignmentsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projectsAsCoLeader?: Prisma.ProjectCreateNestedManyWithoutCoLeaderInput
+  projectsAsLeader?: Prisma.ProjectCreateNestedManyWithoutLeaderInput
+  statusRecords?: Prisma.ProjectStatusRecordCreateNestedManyWithoutEnteredByUserInput
+  notifications?: Prisma.NotificationStatusCreateNestedManyWithoutCompleterInput
+  roleCompletions?: Prisma.ProjectRoleCompletionCreateNestedManyWithoutCompleterInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogCreateNestedManyWithoutActorUserInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionCreateNestedManyWithoutCreatorInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionCreateNestedManyWithoutReviewerInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionCreateNestedManyWithoutApproverInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionCreateNestedManyWithoutApplierInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentCreateNestedManyWithoutAssignedByUserInput
+}
+
+export type UserUncheckedCreateWithoutRoleAssignmentsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projectsAsCoLeader?: Prisma.ProjectUncheckedCreateNestedManyWithoutCoLeaderInput
+  projectsAsLeader?: Prisma.ProjectUncheckedCreateNestedManyWithoutLeaderInput
+  statusRecords?: Prisma.ProjectStatusRecordUncheckedCreateNestedManyWithoutEnteredByUserInput
+  notifications?: Prisma.NotificationStatusUncheckedCreateNestedManyWithoutCompleterInput
+  roleCompletions?: Prisma.ProjectRoleCompletionUncheckedCreateNestedManyWithoutCompleterInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogUncheckedCreateNestedManyWithoutActorUserInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutCreatorInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutReviewerInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApproverInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApplierInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+}
+
+export type UserCreateOrConnectWithoutRoleAssignmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsInput>
+}
+
+export type UserCreateWithoutRoleAssignmentsMadeInput = {
+  id?: string
+  email: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projectsAsCoLeader?: Prisma.ProjectCreateNestedManyWithoutCoLeaderInput
+  projectsAsLeader?: Prisma.ProjectCreateNestedManyWithoutLeaderInput
+  statusRecords?: Prisma.ProjectStatusRecordCreateNestedManyWithoutEnteredByUserInput
+  notifications?: Prisma.NotificationStatusCreateNestedManyWithoutCompleterInput
+  roleCompletions?: Prisma.ProjectRoleCompletionCreateNestedManyWithoutCompleterInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogCreateNestedManyWithoutActorUserInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionCreateNestedManyWithoutCreatorInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionCreateNestedManyWithoutReviewerInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionCreateNestedManyWithoutApproverInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionCreateNestedManyWithoutApplierInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogCreateNestedManyWithoutActorUserInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutHeadUserInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRoleAssignmentsMadeInput = {
+  id?: string
+  email: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projectsAsCoLeader?: Prisma.ProjectUncheckedCreateNestedManyWithoutCoLeaderInput
+  projectsAsLeader?: Prisma.ProjectUncheckedCreateNestedManyWithoutLeaderInput
+  statusRecords?: Prisma.ProjectStatusRecordUncheckedCreateNestedManyWithoutEnteredByUserInput
+  notifications?: Prisma.NotificationStatusUncheckedCreateNestedManyWithoutCompleterInput
+  roleCompletions?: Prisma.ProjectRoleCompletionUncheckedCreateNestedManyWithoutCompleterInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogUncheckedCreateNestedManyWithoutActorUserInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutCreatorInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutReviewerInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApproverInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedCreateNestedManyWithoutApplierInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedCreateNestedManyWithoutActorUserInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutHeadUserInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedCreateNestedManyWithoutAssignedByUserInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRoleAssignmentsMadeInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsMadeInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsMadeInput>
+}
+
+export type UserUpsertWithoutRoleAssignmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRoleAssignmentsInput, Prisma.UserUncheckedUpdateWithoutRoleAssignmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRoleAssignmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRoleAssignmentsInput, Prisma.UserUncheckedUpdateWithoutRoleAssignmentsInput>
+}
+
+export type UserUpdateWithoutRoleAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projectsAsCoLeader?: Prisma.ProjectUpdateManyWithoutCoLeaderNestedInput
+  projectsAsLeader?: Prisma.ProjectUpdateManyWithoutLeaderNestedInput
+  statusRecords?: Prisma.ProjectStatusRecordUpdateManyWithoutEnteredByUserNestedInput
+  notifications?: Prisma.NotificationStatusUpdateManyWithoutCompleterNestedInput
+  roleCompletions?: Prisma.ProjectRoleCompletionUpdateManyWithoutCompleterNestedInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogUpdateManyWithoutActorUserNestedInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionUpdateManyWithoutCreatorNestedInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionUpdateManyWithoutReviewerNestedInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionUpdateManyWithoutApproverNestedInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionUpdateManyWithoutApplierNestedInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUpdateManyWithoutAssignedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRoleAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projectsAsCoLeader?: Prisma.ProjectUncheckedUpdateManyWithoutCoLeaderNestedInput
+  projectsAsLeader?: Prisma.ProjectUncheckedUpdateManyWithoutLeaderNestedInput
+  statusRecords?: Prisma.ProjectStatusRecordUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  notifications?: Prisma.NotificationStatusUncheckedUpdateManyWithoutCompleterNestedInput
+  roleCompletions?: Prisma.ProjectRoleCompletionUncheckedUpdateManyWithoutCompleterNestedInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogUncheckedUpdateManyWithoutActorUserNestedInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutCreatorNestedInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutReviewerNestedInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApproverNestedInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApplierNestedInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignmentsMade?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+}
+
+export type UserUpsertWithoutRoleAssignmentsMadeInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRoleAssignmentsMadeInput, Prisma.UserUncheckedUpdateWithoutRoleAssignmentsMadeInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRoleAssignmentsMadeInput, Prisma.UserUncheckedCreateWithoutRoleAssignmentsMadeInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRoleAssignmentsMadeInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRoleAssignmentsMadeInput, Prisma.UserUncheckedUpdateWithoutRoleAssignmentsMadeInput>
+}
+
+export type UserUpdateWithoutRoleAssignmentsMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projectsAsCoLeader?: Prisma.ProjectUpdateManyWithoutCoLeaderNestedInput
+  projectsAsLeader?: Prisma.ProjectUpdateManyWithoutLeaderNestedInput
+  statusRecords?: Prisma.ProjectStatusRecordUpdateManyWithoutEnteredByUserNestedInput
+  notifications?: Prisma.NotificationStatusUpdateManyWithoutCompleterNestedInput
+  roleCompletions?: Prisma.ProjectRoleCompletionUpdateManyWithoutCompleterNestedInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogUpdateManyWithoutActorUserNestedInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionUpdateManyWithoutCreatorNestedInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionUpdateManyWithoutReviewerNestedInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionUpdateManyWithoutApproverNestedInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionUpdateManyWithoutApplierNestedInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUpdateManyWithoutActorUserNestedInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutHeadUserNestedInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRoleAssignmentsMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projectsAsCoLeader?: Prisma.ProjectUncheckedUpdateManyWithoutCoLeaderNestedInput
+  projectsAsLeader?: Prisma.ProjectUncheckedUpdateManyWithoutLeaderNestedInput
+  statusRecords?: Prisma.ProjectStatusRecordUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  notifications?: Prisma.NotificationStatusUncheckedUpdateManyWithoutCompleterNestedInput
+  roleCompletions?: Prisma.ProjectRoleCompletionUncheckedUpdateManyWithoutCompleterNestedInput
+  statusActionLogs?: Prisma.ProjectStatusActionLogUncheckedUpdateManyWithoutActorUserNestedInput
+  budgetRevisionsCreated?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutCreatorNestedInput
+  budgetRevisionsReviewed?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutReviewerNestedInput
+  budgetRevisionsApproved?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApproverNestedInput
+  budgetRevisionsApplied?: Prisma.BudgetRevisionUncheckedUpdateManyWithoutApplierNestedInput
+  budgetRevisionActionLogs?: Prisma.BudgetRevisionActionLogUncheckedUpdateManyWithoutActorUserNestedInput
+  departmentHeadAssignments?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutHeadUserNestedInput
+  departmentHeadAssignmentsMade?: Prisma.DepartmentHeadAssignmentUncheckedUpdateManyWithoutAssignedByUserNestedInput
+  roleAssignments?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1879,6 +2235,8 @@ export type UserCountOutputType = {
   budgetRevisionActionLogs: number
   departmentHeadAssignments: number
   departmentHeadAssignmentsMade: number
+  roleAssignments: number
+  roleAssignmentsMade: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1895,6 +2253,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   budgetRevisionActionLogs?: boolean | UserCountOutputTypeCountBudgetRevisionActionLogsArgs
   departmentHeadAssignments?: boolean | UserCountOutputTypeCountDepartmentHeadAssignmentsArgs
   departmentHeadAssignmentsMade?: boolean | UserCountOutputTypeCountDepartmentHeadAssignmentsMadeArgs
+  roleAssignments?: boolean | UserCountOutputTypeCountRoleAssignmentsArgs
+  roleAssignmentsMade?: boolean | UserCountOutputTypeCountRoleAssignmentsMadeArgs
 }
 
 /**
@@ -1998,6 +2358,20 @@ export type UserCountOutputTypeCountDepartmentHeadAssignmentsMadeArgs<ExtArgs ex
   where?: Prisma.DepartmentHeadAssignmentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRoleAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserRoleAssignmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRoleAssignmentsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserRoleAssignmentWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2018,6 +2392,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   budgetRevisionActionLogs?: boolean | Prisma.User$budgetRevisionActionLogsArgs<ExtArgs>
   departmentHeadAssignments?: boolean | Prisma.User$departmentHeadAssignmentsArgs<ExtArgs>
   departmentHeadAssignmentsMade?: boolean | Prisma.User$departmentHeadAssignmentsMadeArgs<ExtArgs>
+  roleAssignments?: boolean | Prisma.User$roleAssignmentsArgs<ExtArgs>
+  roleAssignmentsMade?: boolean | Prisma.User$roleAssignmentsMadeArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2060,6 +2436,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   budgetRevisionActionLogs?: boolean | Prisma.User$budgetRevisionActionLogsArgs<ExtArgs>
   departmentHeadAssignments?: boolean | Prisma.User$departmentHeadAssignmentsArgs<ExtArgs>
   departmentHeadAssignmentsMade?: boolean | Prisma.User$departmentHeadAssignmentsMadeArgs<ExtArgs>
+  roleAssignments?: boolean | Prisma.User$roleAssignmentsArgs<ExtArgs>
+  roleAssignmentsMade?: boolean | Prisma.User$roleAssignmentsMadeArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2081,6 +2459,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     budgetRevisionActionLogs: Prisma.$BudgetRevisionActionLogPayload<ExtArgs>[]
     departmentHeadAssignments: Prisma.$DepartmentHeadAssignmentPayload<ExtArgs>[]
     departmentHeadAssignmentsMade: Prisma.$DepartmentHeadAssignmentPayload<ExtArgs>[]
+    roleAssignments: Prisma.$UserRoleAssignmentPayload<ExtArgs>[]
+    roleAssignmentsMade: Prisma.$UserRoleAssignmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2495,6 +2875,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   budgetRevisionActionLogs<T extends Prisma.User$budgetRevisionActionLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$budgetRevisionActionLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetRevisionActionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   departmentHeadAssignments<T extends Prisma.User$departmentHeadAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentHeadAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentHeadAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   departmentHeadAssignmentsMade<T extends Prisma.User$departmentHeadAssignmentsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentHeadAssignmentsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentHeadAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  roleAssignments<T extends Prisma.User$roleAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roleAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  roleAssignmentsMade<T extends Prisma.User$roleAssignmentsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roleAssignmentsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3226,6 +3608,54 @@ export type User$departmentHeadAssignmentsMadeArgs<ExtArgs extends runtime.Types
   take?: number
   skip?: number
   distinct?: Prisma.DepartmentHeadAssignmentScalarFieldEnum | Prisma.DepartmentHeadAssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.roleAssignments
+ */
+export type User$roleAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserRoleAssignment
+   */
+  select?: Prisma.UserRoleAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserRoleAssignment
+   */
+  omit?: Prisma.UserRoleAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserRoleAssignmentInclude<ExtArgs> | null
+  where?: Prisma.UserRoleAssignmentWhereInput
+  orderBy?: Prisma.UserRoleAssignmentOrderByWithRelationInput | Prisma.UserRoleAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.UserRoleAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserRoleAssignmentScalarFieldEnum | Prisma.UserRoleAssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.roleAssignmentsMade
+ */
+export type User$roleAssignmentsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserRoleAssignment
+   */
+  select?: Prisma.UserRoleAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserRoleAssignment
+   */
+  omit?: Prisma.UserRoleAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserRoleAssignmentInclude<ExtArgs> | null
+  where?: Prisma.UserRoleAssignmentWhereInput
+  orderBy?: Prisma.UserRoleAssignmentOrderByWithRelationInput | Prisma.UserRoleAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.UserRoleAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserRoleAssignmentScalarFieldEnum | Prisma.UserRoleAssignmentScalarFieldEnum[]
 }
 
 /**

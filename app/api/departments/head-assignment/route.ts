@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { actorRoles } from "@/lib/mock-actors";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 
 const upsertAssignmentSchema = z.object({
   department: z.string().min(1),
@@ -60,6 +61,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const actor = await resolveActor(payload.actorRole, payload.actorUserId);
+    payload.actorUserId = actor.user.id;
+
     const [headUser, assignedByUser] = await Promise.all([
       prisma.user.findUnique({ where: { id: payload.headUserId } }),
       prisma.user.findUnique({ where: { id: payload.actorUserId } }),
@@ -91,6 +95,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: assignment });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "ข้อมูลไม่ถูกต้อง", details: error.flatten() },

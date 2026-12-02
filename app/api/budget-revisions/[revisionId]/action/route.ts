@@ -1,8 +1,12 @@
 import { NextRequest } from "next/server";
+import {
+  resolveActor,
+  actorErrorResponse,
+  assertProjectOwner,
+} from "@/lib/actor";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { successResponse, handleApiError } from "@/lib/api-response";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
 import { actorRoles } from "@/lib/mock-actors";
 import { formatStatusDisplay, statusLabels } from "@/lib/status-constants";
 import type {
@@ -71,7 +75,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const { revisionId } = await context.params;
     const payload = actionSchema.parse(await request.json());
 
-    const actorUser = await ensureMockActor(payload.actorUserId);
+    const actor = await resolveActor(payload.actorRole, payload.actorUserId);
+    const actorUser = actor.user;
     if (!actorUser) {
       return Response.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึก action" },
@@ -104,6 +109,9 @@ export async function POST(request: NextRequest, context: RouteContext) {
         { status: 403 },
       );
     }
+
+    // ยกเลิกคำขอ (USER) ได้เฉพาะเจ้าของโครงการ
+    await assertProjectOwner(actor, revision.projectId);
 
     const allowed: Record<string, string[]> = {
       BR_SUBMITTED: ["RESEARCH_CHECK", "RETURN_TO_OWNER", "REJECT"],
@@ -282,6 +290,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     return successResponse({ revision: result });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     if (error instanceof z.ZodError) {
       return Response.json(
         { error: "ข้อมูลไม่ถูกต้อง", details: error.flatten() },

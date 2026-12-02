@@ -5,6 +5,8 @@ import { updateFieldSchema } from "../../schema";
 import { statusService } from "@/lib/status-service";
 import { StatusCode, formatStatusDisplay } from "@/lib/status-constants";
 import { ensureMockActor } from "@/lib/ensure-mock-actor";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
+import { isAuthRequired } from "@/lib/session";
 
 const INTERNAL_REVIEW_CHECKED_NOTE = "INTERNAL_REVIEW_CHECKED";
 
@@ -46,8 +48,18 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const { field, value, actorRole, actorUserId } =
-      updateFieldSchema.parse(body);
+    const {
+      field,
+      value,
+      actorRole,
+      actorUserId: claimedActorUserId,
+    } = updateFieldSchema.parse(body);
+    // ตรวจว่า actorRole เป็นของคนที่ login อยู่จริง (เมื่อ AUTH_REQUIRED=true)
+    // และใช้ผู้ใช้ที่ตรวจแล้วแทนค่าที่หน้าเว็บส่งมา
+    const actorUserId =
+      actorRole && (claimedActorUserId || isAuthRequired())
+        ? (await resolveActor(actorRole, claimedActorUserId)).user.id
+        : claimedActorUserId;
 
     // Verify project exists
     const project = await prisma.project.findUnique({
@@ -426,6 +438,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       project: updatedProject,
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

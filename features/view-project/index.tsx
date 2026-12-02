@@ -18,7 +18,9 @@ import {
 } from "lucide-react";
 import { Collaborator, FormData, Notes, Manager } from "../add-project/types";
 import { formatStatusDisplay } from "@/lib/status-constants";
-import { mockActorByRole, mockActors, type ActorRole } from "@/lib/mock-actors";
+import { type ActorRole } from "@/lib/mock-actors";
+import { useCurrentActor } from "@/lib/use-current-actor";
+import { SessionBadge } from "@/components/SessionBadge";
 
 // Import Sections
 import { ReceiptInfoSection } from "./components/sections/ReceiptInfoSection";
@@ -101,7 +103,13 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
   const [projectData, setProjectData] = useState<ProjectRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [userRole, setUserRole] = useState<ActorRole>("USER");
+  const {
+    role: userRole,
+    setRole: setUserRole,
+    currentActor,
+    actors,
+    me,
+  } = useCurrentActor();
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<{
     action: WorkflowAction;
@@ -120,8 +128,6 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     note2: false,
     note3: false,
   });
-
-  const currentActor = mockActorByRole[userRole];
 
   useEffect(() => {
     // If no projectId, we fetch the latest one. No early return needed.
@@ -289,7 +295,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
   const activeBudgetRevision = projectData?.budgetRevisions?.[0] ?? null;
   const canReleaseBoard = Boolean(
     projectData?.vendorCode &&
-      (projectData?.costCenter || projectData?.costCenterFileName),
+    (projectData?.costCenter || projectData?.costCenterFileName),
   );
   const canReleaseDean = Boolean(canReleaseBoard && projectData?.docLink);
   const canCloseProject = Boolean(
@@ -338,7 +344,11 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
   const visibleMeetings = useMemo(() => {
     const meetings = projectData?.meetings ?? [];
     if (!canShowMeetingSection) return [];
-    if (statusCode === "STATUS_3" || statusCode === "STATUS_4" || statusCode === "STATUS_6") {
+    if (
+      statusCode === "STATUS_3" ||
+      statusCode === "STATUS_4" ||
+      statusCode === "STATUS_6"
+    ) {
       return meetings.filter((meeting) => meeting.type === "BOARD");
     }
     return meetings;
@@ -439,15 +449,18 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     if (!projectData) return;
     setSavingAction(action);
     try {
-      const response = await fetch(`/api/overviews/${projectData.id}/status-action`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          actorRole: userRole,
-          actorUserId: currentActor.id,
-        }),
-      });
+      const response = await fetch(
+        `/api/overviews/${projectData.id}/status-action`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action,
+            actorRole: userRole,
+            actorUserId: currentActor.id,
+          }),
+        },
+      );
       const responseData = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(responseData?.error ?? "ดำเนินการสถานะไม่สำเร็จ");
@@ -469,25 +482,28 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     }
     setSavingMeeting(true);
     try {
-      const response = await fetch(`/api/overviews/${projectData.id}/meetings`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          meetings: [
-            {
-              id: meetingForm.id,
-              type: meetingForm.type,
-              no: meetingForm.no,
-              date: meetingForm.date,
-              purpose: meetingForm.purpose,
-              decisionStatusCode: meetingForm.decisionStatusCode || null,
-            },
-          ],
-          deanApprovalLink: meetingForm.deanApprovalLink,
-          actorRole: userRole,
-          actorUserId: currentActor.id,
-        }),
-      });
+      const response = await fetch(
+        `/api/overviews/${projectData.id}/meetings`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            meetings: [
+              {
+                id: meetingForm.id,
+                type: meetingForm.type,
+                no: meetingForm.no,
+                date: meetingForm.date,
+                purpose: meetingForm.purpose,
+                decisionStatusCode: meetingForm.decisionStatusCode || null,
+              },
+            ],
+            deanApprovalLink: meetingForm.deanApprovalLink,
+            actorRole: userRole,
+            actorUserId: currentActor.id,
+          }),
+        },
+      );
       const responseData = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(responseData?.error ?? "บันทึกมติไม่สำเร็จ");
@@ -594,19 +610,22 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                     รหัสโครงการ: {projectData.projectCode?.trim() || "-"}
                   </div>
                 </div>
-                <select
-                  value={userRole}
-                  onChange={(event) =>
-                    setUserRole(event.target.value as ActorRole)
-                  }
-                  className="h-10 min-w-72 rounded border border-slate-200 bg-white px-3 text-sm"
-                >
-                  {mockActors.map((actor) => (
-                    <option key={actor.id} value={actor.role}>
-                      {actor.role} - {actor.name.replace(" (Mock)", "")}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-col items-end gap-2">
+                  <select
+                    value={userRole}
+                    onChange={(event) =>
+                      setUserRole(event.target.value as ActorRole)
+                    }
+                    className="h-10 min-w-72 rounded border border-slate-200 bg-white px-3 text-sm"
+                  >
+                    {actors.map((actor) => (
+                      <option key={actor.id} value={actor.role}>
+                        {actor.role} - {actor.name.replace(" (Mock)", "")}
+                      </option>
+                    ))}
+                  </select>
+                  <SessionBadge me={me} />
+                </div>
               </div>
             </Card>
           )}
@@ -667,7 +686,10 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                       <Button
                         key={action.action}
                         variant={action.variant}
-                        disabled={Boolean(action.disabled) || savingAction === action.action}
+                        disabled={
+                          Boolean(action.disabled) ||
+                          savingAction === action.action
+                        }
                         title={action.reason}
                         onClick={() =>
                           setPendingAction({
@@ -776,7 +798,8 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                             : "อัปโหลดไฟล์รายงาน"}
                         </Button>
                         <p className="mt-1 text-xs text-slate-500">
-                          รองรับ .pdf, .doc, .docx, .xlsx, .xls ขนาดไม่เกิน 10 MB
+                          รองรับ .pdf, .doc, .docx, .xlsx, .xls ขนาดไม่เกิน 10
+                          MB
                         </p>
                       </div>
                     )}
@@ -919,7 +942,9 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
         }
         confirmLabel="ยืนยัน"
         cancelLabel="ยกเลิก"
-        variant={pendingAction?.action === "CLOSE_PROJECT" ? "destructive" : "default"}
+        variant={
+          pendingAction?.action === "CLOSE_PROJECT" ? "destructive" : "default"
+        }
         loading={Boolean(savingAction)}
         onConfirm={() => {
           if (pendingAction) runStatusAction(pendingAction.action);
@@ -942,7 +967,9 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
 
             <div className="grid gap-3 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium">ประเภทมติ</label>
+                <label className="mb-1 block text-sm font-medium">
+                  ประเภทมติ
+                </label>
                 <select
                   value={meetingForm.type}
                   onChange={(event) =>
@@ -990,7 +1017,9 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
               </div>
               {statusCode === "STATUS_3" && meetingForm.type === "BOARD" && (
                 <div>
-                  <label className="mb-1 block text-sm font-medium">ผลมติ</label>
+                  <label className="mb-1 block text-sm font-medium">
+                    ผลมติ
+                  </label>
                   <select
                     value={meetingForm.decisionStatusCode}
                     onChange={(event) =>

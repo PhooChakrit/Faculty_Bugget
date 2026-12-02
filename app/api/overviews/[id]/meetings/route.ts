@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import type { Prisma } from "@/app/generated/prisma/client";
 import { successResponse, handleApiError } from "@/lib/api-response";
 import { deleteMeetingSchema, updateMeetingsSchema } from "../../schema";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 import { statusService } from "@/lib/status-service";
 import { StatusCode, formatStatusDisplay } from "@/lib/status-constants";
 
@@ -28,7 +28,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const actorUser = await ensureMockActor(actorUserId);
+    const actorUser = (await resolveActor(actorRole, actorUserId)).user;
     if (!actorUser) {
       return Response.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึกการแก้ไขมติประชุม" },
@@ -152,6 +152,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       project: result,
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -172,6 +174,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
       context,
     );
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -190,7 +194,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const actorUser = await ensureMockActor(actorUserId);
+    const actorUser = (await resolveActor(actorRole, actorUserId)).user;
     if (!actorUser) {
       return Response.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึกการลบมติประชุม" },
@@ -232,6 +236,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
     return successResponse({ success: true, project: updatedProject });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

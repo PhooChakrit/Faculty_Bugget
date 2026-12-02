@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 import { z } from "zod";
 import { successResponse, handleApiError } from "@/lib/api-response";
 import { statusService } from "@/lib/status-service";
 import { actorRoles } from "@/lib/mock-actors";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
 
 const completionSchema = z.object({
   role: z.enum(["RESEARCH", "PHYSICAL", "FINANCE"]),
@@ -39,7 +39,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const actorUser = await ensureMockActor(payload.actorUserId);
+    const actorUser = (
+      await resolveActor(payload.actorRole, payload.actorUserId)
+    ).user;
     if (!actorUser) {
       return Response.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึกความครบถ้วน" },
@@ -64,6 +66,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       progress: result.progress,
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

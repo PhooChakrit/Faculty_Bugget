@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { successResponse, handleApiError } from "@/lib/api-response";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
 import { actorRoles } from "@/lib/mock-actors";
 import { StatusCode, formatStatusDisplay } from "@/lib/status-constants";
 import { statusService } from "@/lib/status-service";
@@ -25,7 +25,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const actorUser = await ensureMockActor(payload.actorUserId);
+    const actorUser = (
+      await resolveActor(payload.actorRole, payload.actorUserId)
+    ).user;
     if (!actorUser) {
       return Response.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึก action/status log" },
@@ -105,6 +107,8 @@ export async function POST(request: NextRequest) {
 
     return successResponse({ success: true, results });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     if (error instanceof z.ZodError) {
       return Response.json(
         { error: "ข้อมูลไม่ถูกต้อง", details: error.flatten() },

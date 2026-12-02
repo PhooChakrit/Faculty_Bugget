@@ -16,7 +16,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { getStatusBadge } from "@/lib/status-constants";
-import { mockActors, type ActorRole } from "@/lib/mock-actors";
+import { type ActorRole } from "@/lib/mock-actors";
+import { useCurrentActor } from "@/lib/use-current-actor";
+import { SessionBadge } from "@/components/SessionBadge";
 
 // Matches API Response from /api/projects
 interface ProjectSummary {
@@ -41,8 +43,14 @@ export default function ProjectListPage() {
     new Set(),
   );
   const [isDeleting, setIsDeleting] = useState(false);
-  // บทบาทจำลอง (ยังไม่มี auth จริง) — ใช้กำหนดว่าปุ่ม "แก้ไขโครงการ" จะแสดงเมื่อใด
-  const [userRole, setUserRole] = useState<ActorRole>("USER");
+  // บทบาทที่ใช้อยู่ — ใช้กำหนดว่าปุ่ม "แก้ไขโครงการ" จะแสดงเมื่อใด
+  // (session จริง: เลือกได้เฉพาะบทบาทของตัวเอง · โหมด dev: เลือก mock actor ได้ทุกบทบาท)
+  const {
+    role: userRole,
+    setRole: setUserRole,
+    actors,
+    me,
+  } = useCurrentActor();
 
   const router = useRouter();
 
@@ -80,7 +88,6 @@ export default function ProjectListPage() {
       </span>
     );
   };
-
 
   const filteredProjects = useMemo(() => {
     if (!searchQuery.trim()) return projects;
@@ -177,9 +184,9 @@ export default function ProjectListPage() {
               value={userRole}
               onChange={(e) => setUserRole(e.target.value as ActorRole)}
               className="h-9 rounded border border-slate-200 bg-slate-100 px-3 text-sm focus:ring-indigo-500"
-              title="บทบาทจำลอง (dev)"
+              title="บทบาท"
             >
-              {mockActors.map((actor) => (
+              {actors.map((actor) => (
                 <option key={actor.id} value={actor.role}>
                   {actor.name}
                 </option>
@@ -192,6 +199,7 @@ export default function ProjectListPage() {
               <Plus className="mr-2" size={16} />
               สร้างโครงการใหม่
             </Button>
+            <SessionBadge me={me} />
           </div>
         </header>
 

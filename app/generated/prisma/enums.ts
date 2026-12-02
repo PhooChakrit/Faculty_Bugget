@@ -121,3 +121,12 @@ export const NotificationType = {
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
+
+
+export const FacultySyncStatus = {
+  RUNNING: 'RUNNING',
+  SUCCESS: 'SUCCESS',
+  FAILED: 'FAILED'
+} as const
+
+export type FacultySyncStatus = (typeof FacultySyncStatus)[keyof typeof FacultySyncStatus]
