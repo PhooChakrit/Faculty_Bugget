@@ -38,7 +38,7 @@ nano .env.production
 ```bash
 sudo docker compose -f compose.prod.yml build
 sudo docker compose -f compose.prod.yml up -d db
-sudo docker compose -f compose.prod.yml run --rm migrate
+sudo docker compose -f compose.prod.yml run --rm --build migrate
 # ครั้งแรกเท่านั้น ถ้าต้องการข้อมูลตั้งต้น (ห้ามรัน seed-mock-data / seed-demo-projects บน production)
 sudo docker compose -f compose.prod.yml run --rm migrate npm run seed
 ```
@@ -81,15 +81,38 @@ sudo journalctl -u caddy -n 50 --no-pager
     }
 ```
 
-## 7. อัปเดตเวอร์ชันใหม่
+## 7. อัปเดตเวอร์ชันใหม่ (อัตโนมัติ)
+
+`scripts/auto-deploy.sh` เช็ค GitHub ทุก 5 นาที ถ้า `main` มี commit ใหม่จะ pull → build → migrate → restart web ให้เอง
+(server เป็นฝ่ายดึง จึงไม่ต้องเปิดให้ GitHub เข้ามาที่ server)
+
+ตั้งครั้งเดียว (เครื่องนี้เป็น Ubuntu minimized ต้องลง cron ก่อน):
+```bash
+sudo apt install -y cron && sudo systemctl enable --now cron
+sudo crontab -e
+```
+เพิ่มบรรทัด:
+```
+*/5 * * * * /srv/faculty-budget/scripts/auto-deploy.sh >> /var/log/acadservice-deploy.log 2>&1
+```
+
+- **ทุกอย่างที่ merge เข้า `main` จะขึ้น production ภายใน ~5 นาที** — merge เฉพาะของที่พร้อมแล้ว
+- build / migrate / เว็บไม่ตอบหลัง restart → หยุด, web ตัวเดิมยังทำงาน, ไม่ลอง commit เดิมซ้ำ (push แก้แล้วจะลองใหม่เอง)
+- ดูผล: `tail -f /var/log/acadservice-deploy.log` (เงียบ = ไม่มีของใหม่)
+- deploy ทันที / deploy ซ้ำ: `sudo /srv/faculty-budget/scripts/auto-deploy.sh --force`
+- ปิดชั่วคราว: `sudo crontab -e` แล้วใส่ `#` หน้าบรรทัด
+- ไม่แตะ `.env.production` — แก้ env แล้วต้อง `sudo docker compose -f compose.prod.yml up -d web` เอง
+
+ทำเองแบบเดิม:
 ```bash
 cd /srv/faculty-budget
 git pull --ff-only
 sudo docker compose -f compose.prod.yml build
-sudo docker compose -f compose.prod.yml run --rm migrate
+sudo docker compose -f compose.prod.yml run --rm --build migrate
 sudo docker compose -f compose.prod.yml up -d web
 sudo docker image prune -f
 ```
+> `migrate` อยู่ใน profile `tools` — `docker compose build` เฉยๆ ไม่ build ตัวนี้ จึงต้องใส่ `--build` ตอน run
 
 ## 8. Backup ฐานข้อมูล
 ไฟล์แนบทั้งหมด (excel, cost center, report ฯลฯ) เก็บเป็น `Bytes` ใน DB ดังนั้น backup DB = backup ทุกอย่าง
