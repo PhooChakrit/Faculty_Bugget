@@ -139,3 +139,23 @@ export type NotificationStatus = Prisma.NotificationStatusModel
  * 
  */
 export type StatusTransition = Prisma.StatusTransitionModel
+/**
+ * Model FacultyStaff
+ * 
+ */
+export type FacultyStaff = Prisma.FacultyStaffModel
+/**
+ * Model FacultySyncLog
+ * 
+ */
+export type FacultySyncLog = Prisma.FacultySyncLogModel
+/**
+ * Model SsoLoginLog
+ * 
+ */
+export type SsoLoginLog = Prisma.SsoLoginLogModel
+/**
+ * Model UserRoleAssignment
+ * 
+ */
+export type UserRoleAssignment = Prisma.UserRoleAssignmentModel

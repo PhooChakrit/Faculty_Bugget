@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { statusService } from "@/lib/status-service";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 
 const reviewRecallSchema = z.object({
   reviewerId: z.string().min(1),
@@ -28,9 +29,11 @@ export async function POST(
     const body = await request.json();
     const payload = reviewRecallSchema.parse(body);
 
+    const actor = await resolveActor(payload.actorRole, payload.reviewerId);
+
     const result = await statusService.reviewRecallRequest(
       projectId,
-      payload.reviewerId,
+      actor.user.id,
       payload.actorRole,
       payload.decision,
       payload.note,
@@ -52,6 +55,8 @@ export async function POST(
           : "หัวหน้าภาคไม่รับรองคำขอเรียกคืน",
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "ข้อมูลไม่ถูกต้อง", details: error.flatten() },

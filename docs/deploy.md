@@ -74,6 +74,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 ```
 
 **ใส่รหัสผ่านกลาง** (สร้าง hash ด้วย `caddy hash-password`)
+⚠️ ถ้าเปิดใช้ login ผ่านหน้ากลาง (`/callback`) แล้ว ให้เอา basic_auth ออก ไม่อย่างนั้นผู้ใช้จะถูกถามรหัสผ่านก่อนเข้า
 ```
     basic_auth {
         staff <HASH>
@@ -96,6 +97,14 @@ sudo docker image prune -f
 sudo mkdir -p /srv/backups
 sudo docker compose -f /srv/faculty-budget/compose.prod.yml exec -T db \
   sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip | sudo tee /srv/backups/db-$(date +%F).sql.gz >/dev/null
+```
+
+## 9. Sync ตาราง STAFF จากคณะทุกเดือน
+ตั้งค่า `FACULTY_EXPORT_URL`, `FACULTY_EXPORT_API_KEY`, `FACULTY_SYNC_SECRET` ใน `.env.production` ก่อน (รายละเอียดใน [faculty-sync.md](faculty-sync.md))
+
+`sudo crontab -e` แล้วเพิ่ม (รันวันที่ 1 ของทุกเดือน ตี 2) — ยิงตรงเข้า 127.0.0.1:3000 ไม่ผ่าน Caddy
+```
+0 2 1 * * . /srv/faculty-budget/.env.production && curl -fsS -m 600 -X POST -H "Authorization: Bearer $FACULTY_SYNC_SECRET" "http://127.0.0.1:3000/api/integrations/faculty-sync?trigger=cron" >> /var/log/faculty-sync.log 2>&1
 ```
 
 ## Troubleshooting

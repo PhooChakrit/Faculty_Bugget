@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { resolveProjectOwnerId, actorErrorResponse } from "@/lib/actor";
 import {
   Prisma,
   ProjectStatus,
@@ -87,6 +88,8 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -97,7 +100,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     if (body && typeof body === "object" && body.draft === true) {
-      const { leaderId } = createDraftProjectSchema.parse(body);
+      const { leaderId: claimedLeaderId } = createDraftProjectSchema.parse(body);
+      // login จริง → เจ้าของโครงการคือคนที่ login อยู่เสมอ
+      const leaderId = await resolveProjectOwnerId(claimedLeaderId);
       const startDate = new Date();
       startDate.setHours(0, 0, 0, 0);
       const endDate = new Date(startDate);
@@ -161,6 +166,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = createProjectSchema.parse(body) as CreateProjectInput;
+    data.leaderId = await resolveProjectOwnerId(data.leaderId);
 
     const {
       targetGroupIds,
@@ -253,6 +259,8 @@ export async function POST(request: NextRequest) {
 
     return successResponse(project, 201);
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

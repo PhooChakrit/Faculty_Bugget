@@ -30,7 +30,9 @@ import {
   FileSpreadsheet,
   Mail,
 } from "lucide-react";
-import { mockActorByRole, mockActors, type ActorRole } from "@/lib/mock-actors";
+import { mockActors, type ActorRole } from "@/lib/mock-actors";
+import { useCurrentActor } from "@/lib/use-current-actor";
+import { SessionBadge } from "@/components/SessionBadge";
 
 // --- 1. Data Interface ---
 interface ProjectData {
@@ -434,8 +436,7 @@ const BUDGET_REVISION_STATUS_LABELS: Record<BudgetRevisionStatus, string> = {
   BR_RESEARCH_CHECKED:
     "ฝ่ายวิจัยตรวจสอบคำขอแล้ว รอหัวหน้าฝ่ายวิจัยอนุมัติเสนอเข้าที่ประชุม",
   BR_WAITING_MEETING: "รอมติแก้ไขงบประมาณ",
-  BR_BOARD_APPROVED:
-    "เสนอมติคณะกรรมการบริหารคณะวิทยาศาสตร์ให้แก้งบตามเกณฑ์",
+  BR_BOARD_APPROVED: "เสนอมติคณะกรรมการบริหารคณะวิทยาศาสตร์ให้แก้งบตามเกณฑ์",
   BR_DEAN_APPROVED: "เสนอคณบดี",
   BR_APPLIED: "บันทึกงบประมาณที่อนุมัติแล้ว",
   BR_REJECTED: "ไม่อนุมัติคำขอแก้ไขงบประมาณ",
@@ -597,19 +598,19 @@ const createMockProjects = (): EnhancedProjectData[] => {
     _costCenter: "",
     _costCenterFileName: "",
     _costCenterFileType: "",
-      _costCenterUploadedAt: "",
-      _costCenterDownloadUrl: "",
-      _maintenanceFee: "0.00",
-      _maintenanceFeeFileName: "",
-      _maintenanceFeeFileType: "",
-      _maintenanceFeeUploadedAt: "",
-      _maintenanceFeeDownloadUrl: "",
-      _electricityFeeActual: "0.00",
-      _electricityFeeActualFileName: "",
-      _electricityFeeActualFileType: "",
-      _electricityFeeActualUploadedAt: "",
-      _electricityFeeActualDownloadUrl: "",
-      _researchComplete: false,
+    _costCenterUploadedAt: "",
+    _costCenterDownloadUrl: "",
+    _maintenanceFee: "0.00",
+    _maintenanceFeeFileName: "",
+    _maintenanceFeeFileType: "",
+    _maintenanceFeeUploadedAt: "",
+    _maintenanceFeeDownloadUrl: "",
+    _electricityFeeActual: "0.00",
+    _electricityFeeActualFileName: "",
+    _electricityFeeActualFileType: "",
+    _electricityFeeActualUploadedAt: "",
+    _electricityFeeActualDownloadUrl: "",
+    _researchComplete: false,
     _physicalComplete: false,
     _closureCompleteFinance: false,
     _canReleaseProject: false,
@@ -819,9 +820,7 @@ function PurposeText({ text }: { text: string }) {
   const isLong = text.length > LIMIT;
 
   if (!isLong) {
-    return (
-      <div className="text-sm text-slate-700 leading-relaxed">{text}</div>
-    );
+    return <div className="text-sm text-slate-700 leading-relaxed">{text}</div>;
   }
 
   return (
@@ -842,7 +841,13 @@ function PurposeText({ text }: { text: string }) {
 }
 
 export default function ProjectTrackingPage() {
-  const [userRole, setUserRole] = useState<UserRole>("USER");
+  const {
+    role: userRole,
+    setRole: setUserRole,
+    currentActor,
+    actors,
+    me,
+  } = useCurrentActor();
   const [projects, setProjects] = useState<EnhancedProjectData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -879,8 +884,6 @@ export default function ProjectTrackingPage() {
     "BOARD",
   );
 
-  const currentActor = mockActorByRole[userRole];
-
   // --- Load & Transform ---
   const loadProjects = async () => {
     try {
@@ -907,12 +910,25 @@ export default function ProjectTrackingPage() {
   };
 
   useEffect(() => {
+    // โหลดข้อมูลตอน mount — setState เกิดหลัง fetch ตอบกลับ
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProjects();
   }, []);
 
-  useEffect(() => {
+  // ล้างรายการที่เลือกเมื่อบทบาทหรือตัวกรองเปลี่ยน (ทำระหว่าง render แทน useEffect)
+  const selectionResetKey = JSON.stringify([
+    userRole,
+    searchQuery,
+    departmentFilter,
+    statusFilter,
+    myWorkFilter,
+  ]);
+  const [prevSelectionResetKey, setPrevSelectionResetKey] =
+    useState(selectionResetKey);
+  if (prevSelectionResetKey !== selectionResetKey) {
+    setPrevSelectionResetKey(selectionResetKey);
     setSelectedProjectIds([]);
-  }, [userRole, searchQuery, departmentFilter, statusFilter, myWorkFilter]);
+  }
 
   const handleEnterMockMode = () => {
     setIsMockMode(true);
@@ -1892,7 +1908,6 @@ export default function ProjectTrackingPage() {
                     ? "ยืนยันแล้ว"
                     : "ยังไม่ยืนยัน"}
                 </span>
-
               </div>
             )}
 
@@ -2044,7 +2059,9 @@ export default function ProjectTrackingPage() {
               </Button>
             </div>
           ) : (
-            <div className={`flex items-start justify-between group ${alignClass}`}>
+            <div
+              className={`flex items-start justify-between group ${alignClass}`}
+            >
               <div className={`text-sm text-slate-700 ${fontClass} flex-1`}>
                 {displayValue}
               </div>
@@ -2214,7 +2231,8 @@ export default function ProjectTrackingPage() {
       (meeting) => meeting.type === type,
     );
     const nextMeeting: MeetingRecord = {
-      id: existing?.id || `new-${type.toLowerCase()}-${Date.now()}`,
+      // มีมติได้ประเภทละรายการเดียว — id ชั่วคราวแค่ต้องขึ้นต้นด้วย "new-"
+      id: existing?.id || `new-${type.toLowerCase()}`,
       type,
       no: "",
       date: "",
@@ -2286,13 +2304,22 @@ export default function ProjectTrackingPage() {
                   onChange={(e) => setUserRole(e.target.value as UserRole)}
                   className="h-9 text-sm bg-slate-100 border-slate-200 rounded px-3 focus:ring-indigo-500"
                 >
-                  {mockActors.map((actor) => (
+                  {actors.map((actor) => (
                     <option key={actor.id} value={actor.role}>
                       {ROLE_DISPLAY_LABELS[actor.role]} -{" "}
                       {formatActorName(actor.name)}
                     </option>
                   ))}
                 </select>
+                {userRole === "งานวิจัย" && (
+                  <Link
+                    href="/settings/roles"
+                    className="inline-flex h-9 items-center rounded border border-slate-200 px-3 text-sm text-slate-700 hover:bg-slate-100"
+                  >
+                    จัดการสิทธิ์ผู้ใช้
+                  </Link>
+                )}
+                <SessionBadge me={me} />
                 <Button
                   variant={isMockMode ? "default" : "outline"}
                   size="sm"
@@ -2510,7 +2537,9 @@ export default function ProjectTrackingPage() {
                                   event.target.checked,
                                 )
                               }
-                              disabled={project._currentStatusCode !== "STATUS_2"}
+                              disabled={
+                                project._currentStatusCode !== "STATUS_2"
+                              }
                               aria-label={`เลือก ${project.memoTitle}`}
                             />
                           </td>

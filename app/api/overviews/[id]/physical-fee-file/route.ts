@@ -5,7 +5,7 @@ import {
   handleApiError,
   successResponse,
 } from "@/lib/api-response";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 
 type RouteContext = {
   params: Promise<{
@@ -76,7 +76,7 @@ async function ensurePhysicalActor(
     };
   }
 
-  const actorUser = await ensureMockActor(actorUserId);
+  const actorUser = (await resolveActor(actorRole, actorUserId)).user;
   if (!actorUser) {
     return {
       error: Response.json(
@@ -182,6 +182,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -229,6 +231,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -278,6 +282,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
     return successResponse({ message: "ลบไฟล์ข้อมูลกายภาพสำเร็จ" });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

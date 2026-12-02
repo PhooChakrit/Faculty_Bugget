@@ -70,7 +70,11 @@ export const ModelName = {
   BudgetRevision: 'BudgetRevision',
   BudgetRevisionActionLog: 'BudgetRevisionActionLog',
   NotificationStatus: 'NotificationStatus',
-  StatusTransition: 'StatusTransition'
+  StatusTransition: 'StatusTransition',
+  FacultyStaff: 'FacultyStaff',
+  FacultySyncLog: 'FacultySyncLog',
+  SsoLoginLog: 'SsoLoginLog',
+  UserRoleAssignment: 'UserRoleAssignment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -427,6 +431,59 @@ export const StatusTransitionScalarFieldEnum = {
 } as const
 
 export type StatusTransitionScalarFieldEnum = (typeof StatusTransitionScalarFieldEnum)[keyof typeof StatusTransitionScalarFieldEnum]
+
+
+export const FacultyStaffScalarFieldEnum = {
+  staffId: 'staffId',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  email: 'email',
+  userType: 'userType',
+  department: 'department',
+  syncedAt: 'syncedAt'
+} as const
+
+export type FacultyStaffScalarFieldEnum = (typeof FacultyStaffScalarFieldEnum)[keyof typeof FacultyStaffScalarFieldEnum]
+
+
+export const FacultySyncLogScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  trigger: 'trigger',
+  received: 'received',
+  saved: 'saved',
+  error: 'error',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type FacultySyncLogScalarFieldEnum = (typeof FacultySyncLogScalarFieldEnum)[keyof typeof FacultySyncLogScalarFieldEnum]
+
+
+export const SsoLoginLogScalarFieldEnum = {
+  id: 'id',
+  staffId: 'staffId',
+  email: 'email',
+  userId: 'userId',
+  success: 'success',
+  reason: 'reason',
+  ip: 'ip',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type SsoLoginLogScalarFieldEnum = (typeof SsoLoginLogScalarFieldEnum)[keyof typeof SsoLoginLogScalarFieldEnum]
+
+
+export const UserRoleAssignmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  role: 'role',
+  assignedByUserId: 'assignedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserRoleAssignmentScalarFieldEnum = (typeof UserRoleAssignmentScalarFieldEnum)[keyof typeof UserRoleAssignmentScalarFieldEnum]
 
 
 export const SortOrder = {

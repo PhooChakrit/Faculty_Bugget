@@ -5,7 +5,11 @@ import {
   handleApiError,
   successResponse,
 } from "@/lib/api-response";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
+import {
+  resolveActor,
+  actorErrorResponse,
+  assertProjectOwner,
+} from "@/lib/actor";
 
 type RouteContext = {
   params: Promise<{
@@ -47,7 +51,9 @@ async function ensureOwnerActor(
     };
   }
 
-  const actorUser = await ensureMockActor(actorUserId);
+  const actor = await resolveActor(actorRole, actorUserId);
+  await assertProjectOwner(actor, id);
+  const actorUser = actor.user;
   if (!actorUser) {
     return {
       error: Response.json(
@@ -150,6 +156,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -185,6 +193,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -227,6 +237,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
     return successResponse({ message: "ลบไฟล์รายงานสำเร็จ" });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

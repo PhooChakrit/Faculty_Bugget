@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { statusService } from "@/lib/status-service";
 import { ProjectStatus, type StatusCode } from "@/app/generated/prisma/client";
 import { isActorRole } from "@/lib/mock-actors";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
+import {
+  resolveActor,
+  actorErrorResponse,
+  assertProjectOwner,
+} from "@/lib/actor";
 import prisma from "@/lib/prisma";
 import { formatStatusDisplay } from "@/lib/status-constants";
 
@@ -66,7 +70,9 @@ export async function POST(
       );
     }
 
-    const actorUser = await ensureMockActor(userId);
+    const actor = await resolveActor(actorRole, userId);
+    await assertProjectOwner(actor, projectId);
+    const actorUser = actor.user;
     if (!actorUser) {
       return NextResponse.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึกประวัติการเปลี่ยนสถานะ" },
@@ -197,6 +203,8 @@ export async function POST(
       statusRecord: result.statusRecord,
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     console.error("Status transition error:", error);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการเปลี่ยนสถานะ" },

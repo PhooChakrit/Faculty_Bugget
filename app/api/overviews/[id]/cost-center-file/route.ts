@@ -5,7 +5,7 @@ import {
   handleApiError,
   successResponse,
 } from "@/lib/api-response";
-import { ensureMockActor } from "@/lib/ensure-mock-actor";
+import { resolveActor, actorErrorResponse } from "@/lib/actor";
 import { statusService } from "@/lib/status-service";
 
 type RouteContext = {
@@ -48,7 +48,7 @@ async function ensurePlanningActor(
     };
   }
 
-  const actorUser = await ensureMockActor(actorUserId);
+  const actorUser = (await resolveActor(actorRole, actorUserId)).user;
   if (!actorUser) {
     return {
       error: Response.json(
@@ -154,6 +154,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
       costCenter: updatedProject.costCenter,
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -190,6 +192,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -233,6 +237,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
     return successResponse({ message: "ลบไฟล์ศูนย์ต้นทุนสำเร็จ" });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
