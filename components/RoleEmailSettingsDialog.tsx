@@ -16,8 +16,16 @@ import { Loader2 } from "lucide-react";
 /** role ที่ตั้งค่าอีเมลผู้รับได้ (ตรงกับ CONFIGURABLE_ROLES ใน API) */
 const ROLE_FIELDS: { role: string; label: string; hint: string }[] = [
   { role: "DEPT_HEAD", label: "หัวหน้าภาควิชา", hint: "อนุมัติขั้น 0→1" },
-  { role: "RESEARCH", label: "เจ้าหน้าที่งานวิจัย", hint: "ตัวขับหลักของ workflow" },
-  { role: "RESEARCH_HEAD", label: "หัวหน้าฝ่ายวิจัย", hint: "อนุมัติเสนอกรรมการ 2→3" },
+  {
+    role: "RESEARCH",
+    label: "เจ้าหน้าที่งานวิจัย",
+    hint: "ตัวขับหลักของ workflow",
+  },
+  {
+    role: "RESEARCH_HEAD",
+    label: "หัวหน้าฝ่ายวิจัย",
+    hint: "อนุมัติเสนอกรรมการ 2→3",
+  },
   { role: "PLANNING", label: "งานแผน", hint: "ศูนย์ต้นทุน" },
   { role: "FINANCE", label: "งานคลัง", hint: "รหัสเจ้าหนี้ + ปิดโครงการ" },
   { role: "PHYSICAL", label: "งานกายภาพ", hint: "ยืนยันปิดโครงการ" },
@@ -43,6 +51,8 @@ export function RoleEmailSettingsDialog({ open, onOpenChange }: Props) {
   // โหลดค่าปัจจุบันทุกครั้งที่เปิด
   useEffect(() => {
     if (!open) return;
+    // รีเซ็ตสถานะแล้วโหลดค่าใหม่ทุกครั้งที่เปิด dialog
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError(null);
     setSavedAt(null);
     setLoading(true);
@@ -85,7 +95,8 @@ export function RoleEmailSettingsDialog({ open, onOpenChange }: Props) {
           <DialogTitle>ตั้งค่าอีเมลผู้รับแจ้งเตือนแต่ละฝ่าย</DialogTitle>
           <DialogDescription>
             ระบบจะส่งอีเมลแจ้งเตือนไปยังฝ่ายที่ต้องดำเนินการในแต่ละขั้น
-            เว้นว่างไว้ = ใช้ค่า mock เดิม เจ้าของโครงการใช้อีเมลของผู้เสนอโดยอัตโนมัติ
+            เว้นว่างไว้ = ใช้ค่า mock เดิม
+            เจ้าของโครงการใช้อีเมลของผู้เสนอโดยอัตโนมัติ
           </DialogDescription>
         </DialogHeader>
 

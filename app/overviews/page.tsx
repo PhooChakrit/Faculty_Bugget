@@ -910,12 +910,25 @@ export default function ProjectTrackingPage() {
   };
 
   useEffect(() => {
+    // โหลดข้อมูลตอน mount — setState เกิดหลัง fetch ตอบกลับ
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProjects();
   }, []);
 
-  useEffect(() => {
+  // ล้างรายการที่เลือกเมื่อบทบาทหรือตัวกรองเปลี่ยน (ทำระหว่าง render แทน useEffect)
+  const selectionResetKey = JSON.stringify([
+    userRole,
+    searchQuery,
+    departmentFilter,
+    statusFilter,
+    myWorkFilter,
+  ]);
+  const [prevSelectionResetKey, setPrevSelectionResetKey] =
+    useState(selectionResetKey);
+  if (prevSelectionResetKey !== selectionResetKey) {
+    setPrevSelectionResetKey(selectionResetKey);
     setSelectedProjectIds([]);
-  }, [userRole, searchQuery, departmentFilter, statusFilter, myWorkFilter]);
+  }
 
   const handleEnterMockMode = () => {
     setIsMockMode(true);
@@ -2218,7 +2231,8 @@ export default function ProjectTrackingPage() {
       (meeting) => meeting.type === type,
     );
     const nextMeeting: MeetingRecord = {
-      id: existing?.id || `new-${type.toLowerCase()}-${Date.now()}`,
+      // มีมติได้ประเภทละรายการเดียว — id ชั่วคราวแค่ต้องขึ้นต้นด้วย "new-"
+      id: existing?.id || `new-${type.toLowerCase()}`,
       type,
       no: "",
       date: "",

@@ -65,6 +65,8 @@ export function ExcelImportControl({ projectId }: ExcelImportControlProps) {
   }, [projectId]);
 
   useEffect(() => {
+    // โหลดข้อมูลตอน mount — setState เกิดหลัง fetch ตอบกลับ
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchFileInfo();
   }, [fetchFileInfo]);
 

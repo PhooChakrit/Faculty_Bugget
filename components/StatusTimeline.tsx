@@ -79,6 +79,8 @@ export function StatusTimeline({
   }, [projectId]);
 
   useEffect(() => {
+    // โหลดข้อมูลตอน mount — setState เกิดหลัง fetch ตอบกลับ
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchStatus();
   }, [projectId, fetchStatus]);
 

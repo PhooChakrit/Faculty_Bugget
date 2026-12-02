@@ -123,12 +123,12 @@ export default function ExpenseDashboardPage() {
   const maxDepartmentTotal = useMemo(() => {
     if (!data?.departments.length) return 0;
     return Math.max(...data.departments.map((item) => item.totalExpense));
-  }, [data?.departments]);
+  }, [data]);
 
   const maxFiscalYearTotal = useMemo(() => {
     if (!data?.fiscalYears.length) return 0;
     return Math.max(...data.fiscalYears.map((item) => item.totalExpense));
-  }, [data?.fiscalYears]);
+  }, [data]);
 
   const cards = [
     {
@@ -205,9 +205,11 @@ export default function ExpenseDashboardPage() {
                 onChange={(event) => setStatusFilter(event.target.value)}
                 className="h-9 rounded border border-slate-200 bg-slate-50 px-3 text-sm focus:ring-indigo-500"
               >
-                {(data?.filters.statuses ?? [
-                  { value: "APPROVED", label: "อนุมัติแล้วทั้งหมด" },
-                ]).map((option) => (
+                {(
+                  data?.filters.statuses ?? [
+                    { value: "APPROVED", label: "อนุมัติแล้วทั้งหมด" },
+                  ]
+                ).map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -484,15 +486,11 @@ export default function ExpenseDashboardPage() {
                         <th className="min-w-[260px] p-3 text-left">
                           ชื่อโครงการ
                         </th>
-                        <th className="min-w-[150px] p-3 text-left">
-                          ภาควิชา
-                        </th>
+                        <th className="min-w-[150px] p-3 text-left">ภาควิชา</th>
                         <th className="min-w-[130px] p-3 text-left">
                           ปีงบประมาณ
                         </th>
-                        <th className="min-w-[180px] p-3 text-left">
-                          สถานะ
-                        </th>
+                        <th className="min-w-[180px] p-3 text-left">สถานะ</th>
                         <th className="min-w-[150px] p-3 text-right">
                           รวมประมาณการรายจ่าย (บาท)
                         </th>
