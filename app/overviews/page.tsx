@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sidebar } from "@/components/Sidebar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { RoleEmailSettingsDialog } from "@/components/RoleEmailSettingsDialog";
 import { formatStatusDisplay } from "@/lib/status-constants";
 import {
   Pencil,
@@ -22,15 +21,13 @@ import {
   FileText,
   Plus,
   RefreshCw,
-  FlaskConical,
   AlertCircle,
   Upload,
   Download,
   Trash2,
   FileSpreadsheet,
-  Mail,
 } from "lucide-react";
-import { mockActors, type ActorRole } from "@/lib/mock-actors";
+import { type ActorRole } from "@/lib/mock-actors";
 import { useCurrentActor } from "@/lib/use-current-actor";
 import { SessionBadge } from "@/components/SessionBadge";
 
@@ -546,273 +543,6 @@ const recalcReleaseState = (
   };
 };
 
-const createMockProjects = (): EnhancedProjectData[] => {
-  const base = {
-    receiptNumber: "",
-    memoTitle: "โครงการตัวอย่าง",
-    department: "ภาควิชาวิทยาศาสตร์",
-    purpose: "-",
-    boardMeetingNo: "",
-    boardMeetingDate: "",
-    deanDecisionNo: "",
-    deanDecisionDate: "",
-    totalBudget: "120000.00",
-    compensation: "40000.00",
-    operatingCost: "30000.00",
-    maintenanceFeeProposal: "5000.00",
-    materialCost: "20000.00",
-    utilities: "10000.00",
-    electricityFeeProposal: "3000.00",
-    academicFund: "15000.00",
-    generalReserve: "5000.00",
-    vendorCode: "",
-    projectHead: "ผู้เสนอโครงการ (Mock)",
-    startDate: "1 มิถุนายน 2569",
-    endDate: "30 กันยายน 2569",
-    fundOwner: "",
-    serviceType: "",
-    strategyType: "",
-    targetGroup: "",
-    participantCount: "40",
-    projectDescription: "",
-    amountGovExternal: "0.00",
-    amountPrivateExternal: "0.00",
-    amountForeignExternal: "0.00",
-    amountUnivRevenue: "120000.00",
-    status1: "",
-    status1Date: "",
-    status2: "",
-    status2Date: "",
-    status3: "",
-    status3Date: "",
-    status4: "",
-    status4Date: "",
-    status5: "",
-    status5Date: "",
-    responsible: "",
-    docNumber: "",
-    docDate: "",
-    docLink: "",
-    createdAt: new Date().toISOString(),
-    _meetings: [],
-    _costCenter: "",
-    _costCenterFileName: "",
-    _costCenterFileType: "",
-    _costCenterUploadedAt: "",
-    _costCenterDownloadUrl: "",
-    _maintenanceFee: "0.00",
-    _maintenanceFeeFileName: "",
-    _maintenanceFeeFileType: "",
-    _maintenanceFeeUploadedAt: "",
-    _maintenanceFeeDownloadUrl: "",
-    _electricityFeeActual: "0.00",
-    _electricityFeeActualFileName: "",
-    _electricityFeeActualFileType: "",
-    _electricityFeeActualUploadedAt: "",
-    _electricityFeeActualDownloadUrl: "",
-    _researchComplete: false,
-    _physicalComplete: false,
-    _closureCompleteFinance: false,
-    _canReleaseProject: false,
-    _canCloseProject: false,
-    _releaseChecklist: {
-      hasProjectCode: true,
-      hasVendor: false,
-      hasCostCenter: false,
-      hasDeanApproval: true,
-    },
-    _activeBudgetRevision: null,
-    _internalReviewChecked: false,
-    _latestInternalReviewAction: null,
-    _departmentHeadUserId: "mock-user-department-head",
-    _departmentHeadName: "หัวหน้าภาควิชาวิทยาศาสตร์ (Mock)",
-    _draftState: "SUBMITTED" as const,
-  };
-
-  const make = (
-    id: string,
-    statusCode: string,
-    overrides: Partial<EnhancedProjectData> = {},
-  ): EnhancedProjectData => {
-    const project = {
-      ...base,
-      id,
-      memoTitle: `${base.memoTitle} ${statusCode}`,
-      projectCode:
-        statusCode === "STATUS_6" ||
-        statusCode === "STATUS_7" ||
-        statusCode === "STATUS_8"
-          ? `SCI-2569-${id.slice(-3)}`
-          : "",
-      _projectStatus: displayStatusFromCode(statusCode),
-      _currentStatusCode: statusCode,
-      _statusGroup:
-        statusCode === "DRAFT"
-          ? "DRAFT"
-          : statusCode === "STATUS_0"
-            ? "DEPT_HEAD"
-            : statusCode === "STATUS_1" || statusCode === "STATUS_2"
-              ? "RESEARCH_REVIEW"
-              : statusCode === "STATUS_3"
-                ? "WAITING_MEETING"
-                : statusCode === "STATUS_4" || statusCode === "STATUS_5"
-                  ? "WAITING_UNIT_DATA"
-                  : statusCode === "STATUS_8"
-                    ? "CLOSED"
-                    : "ACTIVE",
-      _routeType:
-        statusCode === "STATUS_5" || statusCode === "STATUS_7"
-          ? "DEAN"
-          : statusCode === "STATUS_4" || statusCode === "STATUS_6"
-            ? "BOARD"
-            : "NONE",
-      _nextWorkLabel: "งานจำลองสำหรับทดลอง flow",
-      _needsActionBy: [],
-      _rolePriority: {},
-      ...overrides,
-    } as EnhancedProjectData;
-
-    const needs = project._needsActionBy ?? [];
-    project._rolePriority = mockActors.reduce(
-      (acc, actor) => {
-        acc[actor.role] = needs.includes(actor.role) ? 0 : 3;
-        return acc;
-      },
-      {} as Record<UserRole, number>,
-    );
-    return project;
-  };
-
-  return [
-    make("mock-draft", "DRAFT", {
-      memoTitle: "ตัวอย่าง Draft - เจ้าของโครงการจัดทำข้อมูล",
-      _nextWorkLabel: "รอเจ้าของโครงการยื่นเสนอ",
-      _needsActionBy: ["USER"],
-    }),
-    make("mock-status-0", "STATUS_0", {
-      memoTitle: "ตัวอย่าง State 0 - รอหัวหน้าภาควิชา",
-      _nextWorkLabel: "รอหัวหน้าภาควิชาอนุมัติ",
-      _needsActionBy: ["ภาควิชาวิทยาศาสตร์"],
-    }),
-    make("mock-status-1", "STATUS_1", {
-      memoTitle: "ตัวอย่าง State 1 - ฝ่ายวิจัยตรวจสอบ",
-      _nextWorkLabel: "รอฝ่ายวิจัยตรวจสอบข้อมูล",
-      _needsActionBy: ["งานวิจัย"],
-    }),
-    make("mock-status-2", "STATUS_2", {
-      memoTitle: "ตัวอย่าง State 2 - หัวหน้าฝ่ายวิจัยพิจารณา",
-      _nextWorkLabel: "รอหัวหน้าฝ่ายวิจัยพิจารณา",
-      _needsActionBy: ["หัวหน้าฝ่ายวิจัย"],
-      _internalReviewChecked: true,
-    }),
-    make("mock-status-3", "STATUS_3", {
-      memoTitle: "ตัวอย่าง State 3 - รอบันทึกมติ",
-      _nextWorkLabel: "รอฝ่ายวิจัยบันทึกมติ",
-      _needsActionBy: ["งานวิจัย"],
-      boardMeetingNo: "4/2569",
-      boardMeetingDate: "8 พฤษภาคม 2569",
-      _meetings: [
-        {
-          id: "mock-meeting-board",
-          type: "BOARD",
-          no: "4/2569",
-          date: "2026-05-08",
-          purpose: "พิจารณาอนุมัติโครงการ",
-        },
-      ],
-    }),
-    make("mock-status-4", "STATUS_4", {
-      memoTitle: "ตัวอย่าง State 4 - รอข้อมูลจากแผนและคลัง",
-      boardMeetingNo: "4/2569",
-      boardMeetingDate: "8 พฤษภาคม 2569",
-      _nextWorkLabel: "รอรหัสเจ้าหนี้จากงานคลัง · รอศูนย์ต้นทุนจากงานแผน",
-      _needsActionBy: ["งานแผน", "งานคลัง"],
-    }),
-    make("mock-status-5", "STATUS_5", {
-      memoTitle: "ตัวอย่าง State 5 - รอเอกสารคณบดีและข้อมูลประกอบ",
-      boardMeetingNo: "4/2569",
-      boardMeetingDate: "8 พฤษภาคม 2569",
-      deanDecisionNo: "2/2569",
-      deanDecisionDate: "12 พฤษภาคม 2569",
-      _releaseChecklist: {
-        hasProjectCode: true,
-        hasVendor: true,
-        hasCostCenter: false,
-        hasDeanApproval: false,
-      },
-      vendorCode: "V-1020",
-      _costCenterFileName: "",
-      _nextWorkLabel: "รอศูนย์ต้นทุนจากงานแผน · รอเอกสารอนุมัติคณบดี",
-      _needsActionBy: ["งานแผน", "งานวิจัย"],
-    }),
-    make("mock-status-6", "STATUS_6", {
-      memoTitle: "ตัวอย่าง State 6 - อนุมัติให้ดำเนินโครงการ",
-      vendorCode: "V-2040",
-      _costCenter: "ไฟล์รหัสศูนย์ต้นทุนและเขตตามหน้าที่.xlsx",
-      _costCenterFileName: "ไฟล์รหัสศูนย์ต้นทุนและเขตตามหน้าที่.xlsx",
-      _costCenterFileType:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      _costCenterUploadedAt: "8 พฤษภาคม 2569",
-      _costCenterDownloadUrl: "#",
-      _maintenanceFee: "0.00",
-      _maintenanceFeeFileName: "หลักฐานค่าบำรุงสถานที่.pdf",
-      _maintenanceFeeFileType: "application/pdf",
-      _maintenanceFeeUploadedAt: "8 พฤษภาคม 2569",
-      _maintenanceFeeDownloadUrl: "#",
-      _electricityFeeActual: "0.00",
-      _electricityFeeActualFileName: "",
-      _electricityFeeActualFileType: "",
-      _electricityFeeActualUploadedAt: "",
-      _electricityFeeActualDownloadUrl: "",
-      _nextWorkLabel: "งานกายภาพยังไม่บันทึก · งานคลังยังไม่ยืนยัน",
-      _needsActionBy: ["กายภาพ", "งานคลัง"],
-      _releaseChecklist: {
-        hasProjectCode: true,
-        hasVendor: true,
-        hasCostCenter: true,
-        hasDeanApproval: true,
-      },
-    }),
-    make("mock-status-7", "STATUS_7", {
-      memoTitle: "ตัวอย่าง State 7 - มีคำขอแก้ไขงบประมาณ",
-      vendorCode: "V-3040",
-      _costCenter: "ไฟล์รหัสศูนย์ต้นทุนและเขตตามหน้าที่.xlsx",
-      _costCenterFileName: "ไฟล์รหัสศูนย์ต้นทุนและเขตตามหน้าที่.xlsx",
-      _costCenterFileType:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      _costCenterUploadedAt: "8 พฤษภาคม 2569",
-      _costCenterDownloadUrl: "#",
-      _maintenanceFeeFileName: "",
-      _maintenanceFeeFileType: "",
-      _maintenanceFeeUploadedAt: "",
-      _maintenanceFeeDownloadUrl: "",
-      _electricityFeeActualFileName: "หลักฐานค่าไฟฟ้า.png",
-      _electricityFeeActualFileType: "image/png",
-      _electricityFeeActualUploadedAt: "9 พฤษภาคม 2569",
-      _electricityFeeActualDownloadUrl: "#",
-      docLink: "https://example.local/report.pdf",
-      _activeBudgetRevision: {
-        id: "mock-budget-revision",
-        status: "BR_SUBMITTED",
-        reason: "ปรับงบค่าใช้สอยตามจำนวนผู้เข้าร่วมจริง",
-        closeAfterApproval: false,
-        affectsCostCenter: true,
-        affectsVendor: false,
-      },
-      _nextWorkLabel: "มีคำขอแก้ไขงบประมาณ",
-      _needsActionBy: ["งานวิจัย"],
-    }),
-    make("mock-status-8", "STATUS_8", {
-      memoTitle: "ตัวอย่าง State 8 - ปิดโครงการแล้ว",
-      _nextWorkLabel: "ปิดโครงการแล้ว",
-      _needsActionBy: [],
-      _researchComplete: true,
-      _physicalComplete: true,
-      _closureCompleteFinance: true,
-    }),
-  ];
-};
-
 /** แสดงมติ/ข้อสั่งการ — ถ้ายาวเกินไปจะซ่อนไว้ กด"อ่านเพิ่ม" เพื่อดูข้อความเต็ม */
 function PurposeText({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false);
@@ -847,6 +577,8 @@ export default function ProjectTrackingPage() {
     currentActor,
     actors,
     me,
+    isRealSession,
+    canSwitchRole,
   } = useCurrentActor();
   const [projects, setProjects] = useState<EnhancedProjectData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -856,10 +588,8 @@ export default function ProjectTrackingPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [myWorkFilter, setMyWorkFilter] = useState<MyWorkFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("rolePriority");
-  const [isMockMode, setIsMockMode] = useState(false);
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
   const [showBulkApproveConfirm, setShowBulkApproveConfirm] = useState(false);
-  const [showRoleEmailSettings, setShowRoleEmailSettings] = useState(false);
   const [isBulkApproving, setIsBulkApproving] = useState(false);
 
   // Individual cell editing state
@@ -930,20 +660,6 @@ export default function ProjectTrackingPage() {
     setSelectedProjectIds([]);
   }
 
-  const handleEnterMockMode = () => {
-    setIsMockMode(true);
-    setIsLoading(false);
-    setProjects(createMockProjects());
-    setStatusFilter("all");
-    setMyWorkFilter("all");
-    setSortOption("rolePriority");
-  };
-
-  const handleExitMockMode = async () => {
-    setIsMockMode(false);
-    await loadProjects();
-  };
-
   // --- Handlers ---
   const handleUpdateField = (
     id: string,
@@ -979,18 +695,6 @@ export default function ProjectTrackingPage() {
     setSavingCell(cellKey);
 
     try {
-      if (isMockMode) {
-        updateLocalProject(editingCell.projectId, (project) =>
-          recalcReleaseState({
-            ...project,
-            [editingCell.field]: editingValue,
-          } as EnhancedProjectData),
-        );
-        setEditingCell(null);
-        setEditingValue("");
-        return;
-      }
-
       const response = await fetch(
         `/api/overviews/${editingCell.projectId}/field`,
         {
@@ -1072,20 +776,6 @@ export default function ProjectTrackingPage() {
 
     setSavingCostCenterFileProjectId(project.id);
     try {
-      if (isMockMode) {
-        updateLocalProject(project.id, (item) =>
-          recalcReleaseState({
-            ...item,
-            _costCenter: file.name,
-            _costCenterFileName: file.name,
-            _costCenterFileType: file.type,
-            _costCenterUploadedAt: new Date().toLocaleDateString("th-TH"),
-            _costCenterDownloadUrl: "#",
-          }),
-        );
-        return;
-      }
-
       const formData = new FormData();
       formData.append("file", file);
       formData.append("actorRole", userRole);
@@ -1140,11 +830,6 @@ export default function ProjectTrackingPage() {
   };
 
   const handleDownloadCostCenterFile = (project: EnhancedProjectData) => {
-    if (isMockMode) {
-      alert("โหมดจำลองไม่มีไฟล์จริงสำหรับดาวน์โหลด");
-      return;
-    }
-
     const url =
       project._costCenterDownloadUrl ||
       `/api/overviews/${project.id}/cost-center-file`;
@@ -1154,20 +839,6 @@ export default function ProjectTrackingPage() {
   const handleDeleteCostCenterFile = async (project: EnhancedProjectData) => {
     setSavingCostCenterFileProjectId(project.id);
     try {
-      if (isMockMode) {
-        updateLocalProject(project.id, (item) =>
-          recalcReleaseState({
-            ...item,
-            _costCenter: "",
-            _costCenterFileName: "",
-            _costCenterFileType: "",
-            _costCenterUploadedAt: "",
-            _costCenterDownloadUrl: "",
-          }),
-        );
-        return;
-      }
-
       const response = await fetch(
         `/api/overviews/${project.id}/cost-center-file`,
         {
@@ -1246,17 +917,6 @@ export default function ProjectTrackingPage() {
     const actionKey = `${project.id}-${kind}`;
     setSavingPhysicalFileKey(actionKey);
     try {
-      if (isMockMode) {
-        updateLocalProject(project.id, (item) => ({
-          ...item,
-          [config.nameKey]: file.name,
-          [config.typeKey]: file.type,
-          [config.uploadedAtKey]: new Date().toLocaleDateString("th-TH"),
-          [config.downloadUrlKey]: "#",
-        }));
-        return;
-      }
-
       const formData = new FormData();
       formData.append("kind", kind);
       formData.append("file", file);
@@ -1315,11 +975,6 @@ export default function ProjectTrackingPage() {
     project: EnhancedProjectData,
     kind: PhysicalFileKind,
   ) => {
-    if (isMockMode) {
-      alert("โหมดจำลองไม่มีไฟล์จริงสำหรับดาวน์โหลด");
-      return;
-    }
-
     const config = physicalFileConfig[kind];
     const url =
       (project[config.downloadUrlKey] as string | undefined) ||
@@ -1335,17 +990,6 @@ export default function ProjectTrackingPage() {
     const actionKey = `${project.id}-${kind}`;
     setSavingPhysicalFileKey(actionKey);
     try {
-      if (isMockMode) {
-        updateLocalProject(project.id, (item) => ({
-          ...item,
-          [config.nameKey]: "",
-          [config.typeKey]: "",
-          [config.uploadedAtKey]: "",
-          [config.downloadUrlKey]: "",
-        }));
-        return;
-      }
-
       const response = await fetch(
         `/api/overviews/${project.id}/physical-fee-file`,
         {
@@ -1466,12 +1110,6 @@ export default function ProjectTrackingPage() {
       };
 
       try {
-        if (isMockMode) {
-          applyMeetingsToLocalState();
-          setEditingMeetings(null);
-          return;
-        }
-
         const response = await fetch(
           `/api/overviews/${editingMeetings.projectId}/meetings`,
           {
@@ -1609,26 +1247,6 @@ export default function ProjectTrackingPage() {
     if (ids.length === 0) return;
     setIsBulkApproving(true);
     try {
-      if (isMockMode) {
-        setProjects((prev) =>
-          prev.map((project) =>
-            ids.includes(project.id)
-              ? {
-                  ...project,
-                  _currentStatusCode: "STATUS_3",
-                  _projectStatus: displayStatusFromCode("STATUS_3"),
-                  _statusGroup: "WAITING_MEETING",
-                  _nextWorkLabel: "รอฝ่ายวิจัยบันทึกมติ",
-                  _needsActionBy: ["งานวิจัย"],
-                }
-              : project,
-          ),
-        );
-        setSelectedProjectIds([]);
-        setShowBulkApproveConfirm(false);
-        return;
-      }
-
       const response = await fetch("/api/projects/status-actions/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2299,18 +1917,22 @@ export default function ProjectTrackingPage() {
                     className="pl-9 h-9 w-72 text-sm"
                   />
                 </div>
-                <select
-                  value={userRole}
-                  onChange={(e) => setUserRole(e.target.value as UserRole)}
-                  className="h-9 text-sm bg-slate-100 border-slate-200 rounded px-3 focus:ring-indigo-500"
-                >
-                  {actors.map((actor) => (
-                    <option key={actor.id} value={actor.role}>
-                      {ROLE_DISPLAY_LABELS[actor.role]} -{" "}
-                      {formatActorName(actor.name)}
-                    </option>
-                  ))}
-                </select>
+                {canSwitchRole && (
+                  <select
+                    value={userRole}
+                    onChange={(e) => setUserRole(e.target.value as UserRole)}
+                    className="h-9 text-sm bg-slate-100 border-slate-200 rounded px-3 focus:ring-indigo-500"
+                  >
+                    {actors.map((actor) => (
+                      <option key={actor.id} value={actor.role}>
+                        {ROLE_DISPLAY_LABELS[actor.role]}
+                        {isRealSession
+                          ? ""
+                          : ` - ${formatActorName(actor.name)}`}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {userRole === "งานวิจัย" && (
                   <Link
                     href="/settings/roles"
@@ -2321,31 +1943,10 @@ export default function ProjectTrackingPage() {
                 )}
                 <SessionBadge me={me} />
                 <Button
-                  variant={isMockMode ? "default" : "outline"}
-                  size="sm"
-                  className="h-9"
-                  onClick={
-                    isMockMode ? handleExitMockMode : handleEnterMockMode
-                  }
-                >
-                  <FlaskConical size={14} className="mr-1.5" />
-                  {isMockMode ? "กลับสู่ข้อมูลจริง" : "โหมดจำลอง"}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9"
-                  onClick={() => setShowRoleEmailSettings(true)}
-                  title="ตั้งค่าอีเมลผู้รับแจ้งเตือนแต่ละฝ่าย"
-                >
-                  <Mail size={14} className="mr-1.5" />
-                  ตั้งค่าอีเมล
-                </Button>
-                <Button
                   variant="outline"
                   size="icon"
                   className="h-9 w-9"
-                  onClick={isMockMode ? handleExitMockMode : loadProjects}
+                  onClick={loadProjects}
                   title="โหลดข้อมูลใหม่"
                 >
                   <RefreshCw size={15} />
@@ -2423,12 +2024,6 @@ export default function ProjectTrackingPage() {
                 แสดง {filteredProjects.length} จาก {projects.length} โครงการ
               </div>
             </div>
-
-            {isMockMode && (
-              <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
-                โหมดจำลอง ไม่มีการบันทึกข้อมูล
-              </div>
-            )}
           </div>
         </header>
 
@@ -2595,11 +2190,6 @@ export default function ProjectTrackingPage() {
           cancelLabel="ยกเลิก"
           loading={isBulkApproving}
           onConfirm={handleBulkApproveState2}
-        />
-
-        <RoleEmailSettingsDialog
-          open={showRoleEmailSettings}
-          onOpenChange={setShowRoleEmailSettings}
         />
 
         {/* --- MODAL: Meetings Management --- */}

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TargetGroup
- * 
+ * อีเมลผู้รับแจ้งเตือนต่อ role (override mock emails) — role เป็น key เช่น RESEARCH/FINANCE
  */
 export type TargetGroupModel = runtime.Types.Result.DefaultSelection<Prisma.$TargetGroupPayload>
 

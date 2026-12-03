@@ -109,6 +109,8 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     currentActor,
     actors,
     me,
+    isRealSession,
+    canSwitchRole,
   } = useCurrentActor();
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<{
@@ -611,19 +613,24 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <select
-                    value={userRole}
-                    onChange={(event) =>
-                      setUserRole(event.target.value as ActorRole)
-                    }
-                    className="h-10 min-w-72 rounded border border-slate-200 bg-white px-3 text-sm"
-                  >
-                    {actors.map((actor) => (
-                      <option key={actor.id} value={actor.role}>
-                        {actor.role} - {actor.name.replace(" (Mock)", "")}
-                      </option>
-                    ))}
-                  </select>
+                  {canSwitchRole && (
+                    <select
+                      value={userRole}
+                      onChange={(event) =>
+                        setUserRole(event.target.value as ActorRole)
+                      }
+                      className="h-10 min-w-72 rounded border border-slate-200 bg-white px-3 text-sm"
+                    >
+                      {actors.map((actor) => (
+                        <option key={actor.id} value={actor.role}>
+                          {actor.role}
+                          {isRealSession
+                            ? ""
+                            : ` - ${actor.name.replace(" (Mock)", "")}`}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <SessionBadge me={me} />
                 </div>
               </div>

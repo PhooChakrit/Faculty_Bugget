@@ -16,6 +16,8 @@ type Assignment = {
   assignedByUser: { name: string | null; email: string } | null;
 };
 
+type LoggedInUser = { id: string; email: string; name: string | null };
+
 const MANAGER_ROLE = "งานวิจัย";
 
 export default function RoleSettingsPage() {
@@ -23,6 +25,8 @@ export default function RoleSettingsPage() {
     useCurrentActor(MANAGER_ROLE);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [assignableRoles, setAssignableRoles] = useState<string[]>([]);
+  const [users, setUsers] = useState<LoggedInUser[]>([]);
+  const [userQuery, setUserQuery] = useState("");
   const [email, setEmail] = useState("");
   const [newRole, setNewRole] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,6 +54,7 @@ export default function RoleSettingsPage() {
         setError(null);
         setAssignments(json.data.assignments);
         setAssignableRoles(json.data.assignableRoles);
+        setUsers(json.data.users ?? []);
         setNewRole((prev) => prev || json.data.assignableRoles[0] || "");
       });
     return () => {
@@ -146,7 +151,7 @@ export default function RoleSettingsPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@chula.ac.th"
+                      placeholder="เลือกจากรายชื่อด้านล่าง หรือพิมพ์อีเมล"
                       required
                     />
                   </div>
@@ -170,6 +175,57 @@ export default function RoleSettingsPage() {
                     เพิ่มสิทธิ์
                   </Button>
                 </form>
+                {users.length > 0 && (
+                  <div className="mt-4">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-medium">
+                        ผู้ที่เคยเข้าระบบ ({users.length})
+                      </span>
+                      <Input
+                        value={userQuery}
+                        onChange={(e) => setUserQuery(e.target.value)}
+                        placeholder="ค้นหาชื่อหรืออีเมล"
+                        className="h-8 w-56 text-sm"
+                      />
+                    </div>
+                    <div className="flex max-h-48 flex-wrap gap-2 overflow-auto">
+                      {users
+                        .filter((u) =>
+                          `${u.name ?? ""} ${u.email}`
+                            .toLowerCase()
+                            .includes(userQuery.trim().toLowerCase()),
+                        )
+                        .map((u) => {
+                          const selected =
+                            email.trim().toLowerCase() ===
+                            u.email.toLowerCase();
+                          return (
+                            <button
+                              key={u.id}
+                              type="button"
+                              onClick={() => setEmail(u.email)}
+                              title={u.email}
+                              className={`rounded-full border px-3 py-1 text-left text-xs ${
+                                selected
+                                  ? "border-indigo-500 bg-indigo-50 text-indigo-700"
+                                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                              }`}
+                            >
+                              <span className="font-medium">
+                                {u.name || u.email}
+                              </span>
+                              {u.name && (
+                                <span className="ml-1 text-slate-400">
+                                  {u.email}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
+
                 <p className="mt-2 text-xs text-slate-500">
                   ผู้ใช้ต้องมีชื่อในรายชื่อบุคลากรของคณะ (sync รายเดือน) หรือเคย
                   login แล้ว

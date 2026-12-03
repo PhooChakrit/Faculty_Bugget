@@ -95,6 +95,12 @@ npx tsx scripts/assign-role.ts someone@chula.ac.th งานวิจัย
 docker compose -f compose.prod.yml run --rm migrate npx tsx scripts/assign-role.ts someone@chula.ac.th งานวิจัย
 ```
 
+### อีเมลแจ้งเตือน
+
+ผู้รับอีเมลแต่ละฝ่าย = **ทุกคนที่ได้บทบาทนั้น** ใน `/settings/roles` (ไม่มีหน้าตั้งค่าอีเมลแยกแล้ว)
+เจ้าของโครงการ → หัวหน้าโครงการ, หัวหน้าภาค → ตามที่กำหนดในหน้าสรุปโครงการ
+ฝ่ายที่ยังไม่มีใครได้บทบาทจะไม่ได้รับอีเมล (โหมดเดิมที่ไม่บังคับ login ยังส่งไปอีเมล mock)
+
 ## พัฒนาบนเครื่องตัวเอง (`/dev/login`)
 
 นักพัฒนาไม่มีบัญชีในหน้ากลาง ให้ใช้ dev login แทน ใน `.env`:
