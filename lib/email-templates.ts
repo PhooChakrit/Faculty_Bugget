@@ -163,7 +163,7 @@ function renderLayout(
             <tr><td style="background:${template.accentColor};height:6px;font-size:0;line-height:0">&nbsp;</td></tr>
             <tr>
               <td style="padding:28px 32px 8px">
-                <p style="margin:0 0 4px;font-size:13px;color:#64748b;letter-spacing:0.02em">ระบบบริหารงบประมาณโครงการ · ${FACULTY_NAME}</p>
+                <p style="margin:0 0 4px;font-size:13px;color:#64748b;letter-spacing:0.02em">โครงการบริการวิชาการ · ${FACULTY_NAME}</p>
                 <h1 style="margin:0;font-size:20px;line-height:1.4;color:#0f172a">${template.heading}</h1>
               </td>
             </tr>
@@ -192,7 +192,7 @@ function renderLayout(
               <td style="padding:28px 32px 32px">
                 <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 16px" />
                 <p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8">
-                  อีเมลฉบับนี้ส่งอัตโนมัติจากระบบบริหารงบประมาณโครงการ ${FACULTY_NAME} กรุณาอย่าตอบกลับอีเมลนี้
+                  อีเมลฉบับนี้ส่งอัตโนมัติจากระบบโครงการบริการวิชาการ ${FACULTY_NAME} กรุณาอย่าตอบกลับอีเมลนี้
                 </p>
               </td>
             </tr>

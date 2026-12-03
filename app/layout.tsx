@@ -21,7 +21,7 @@ const sarabun = Sarabun({
 export const metadata: Metadata = {
   title: "โครงการบริการวิชาการ",
   description:
-    "ระบบบริหารงบประมาณโครงการบริการวิชาการ คณะวิทยาศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย",
+    "โครงการบริการวิชาการ คณะวิทยาศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย",
 };
 
 export default function RootLayout({

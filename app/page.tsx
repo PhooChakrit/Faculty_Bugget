@@ -21,7 +21,7 @@ export default function Home() {
           </div>
 
           <p className="text-xs font-semibold text-indigo-400 tracking-[0.3em] uppercase">
-            คณะวิทยาศาสตร์ · ระบบบริหารงบประมาณโครงการ
+            คณะวิทยาศาสตร์ · โครงการบริการวิชาการ
           </p>
 
           <h1 className="text-5xl font-bold text-slate-800 leading-tight">
