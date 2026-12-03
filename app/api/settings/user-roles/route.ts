@@ -74,9 +74,21 @@ export async function GET(request: NextRequest) {
         assignedByUser: { select: { name: true, email: true } },
       },
     });
+    // คนที่เคยเข้าระบบผ่านหน้ากลางสำเร็จ — ให้เลือกจากรายชื่อแทนการพิมพ์อีเมล
+    const logins = await prisma.ssoLoginLog.findMany({
+      where: { success: true, userId: { not: null } },
+      distinct: ["userId"],
+      select: { userId: true },
+    });
+    const users = await prisma.user.findMany({
+      where: { id: { in: logins.map((l) => l.userId!) } },
+      select: { id: true, email: true, name: true },
+      orderBy: { name: "asc" },
+    });
+
     return NextResponse.json({
       success: true,
-      data: { assignableRoles: ASSIGNABLE_ROLES, assignments },
+      data: { assignableRoles: ASSIGNABLE_ROLES, assignments, users },
     });
   } catch (error) {
     return handleError(error);

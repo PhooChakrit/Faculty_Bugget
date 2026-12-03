@@ -9,6 +9,7 @@ import type {
 import { allowedTransitions, statusLabels } from "./status-constants";
 import { generateProjectId } from "./generate-project-id";
 import { mockActorByRole } from "./mock-actors";
+import { isAuthRequired } from "./session-token";
 import {
   eventRecipients,
   renderEventEmail,
@@ -677,8 +678,8 @@ export class StatusTransitionService {
     PHYSICAL: "งานกายภาพ",
   };
 
-  /** map role ผู้รับ → key ของ mockActorByRole (ใช้เป็น fallback สุดท้าย) */
-  private static readonly MOCK_ROLE_KEY: Partial<
+  /** map role ผู้รับ → บทบาทในระบบ (ตาราง UserRoleAssignment / mock actor) */
+  private static readonly ACTOR_ROLE: Partial<
     Record<RecipientRole, keyof typeof mockActorByRole>
   > = {
     DEPT_HEAD: "ภาควิชาวิทยาศาสตร์",
@@ -689,63 +690,52 @@ export class StatusTransitionService {
     PHYSICAL: "กายภาพ",
   };
 
-  /** โหลด override อีเมลต่อ role จากตาราง RoleEmailSetting (คืน map role→email) */
-  private async loadRoleEmailOverrides(): Promise<
-    Partial<Record<RecipientRole, string>>
-  > {
-    const rows = await prisma.roleEmailSetting.findMany();
-    const map: Partial<Record<RecipientRole, string>> = {};
-    for (const row of rows) {
-      const email = row.email?.trim();
-      if (email) map[row.role as RecipientRole] = email;
-    }
-    return map;
-  }
-
   /**
-   * หาอีเมล + label ของ role ผู้รับ ตามลำดับความสำคัญ:
-   * 1) override จากตาราง RoleEmailSetting (ที่ผู้ใช้ตั้งค่าผ่าน UI)
-   * 2) เฉพาะ PROJECT_OWNER → อีเมลเจ้าของโครงการจริง / DEPT_HEAD → assignment จริง
-   * 3) fallback → mock actor emails
+   * อีเมลผู้รับของ role หนึ่ง (อาจหลายคน):
+   * - PROJECT_OWNER → หัวหน้าโครงการ
+   * - DEPT_HEAD     → หัวหน้าภาคที่กำหนดให้โครงการนั้น
+   * - ฝ่ายอื่นๆ      → ทุกคนที่ได้รับบทบาทนั้นในหน้าจัดการสิทธิ์ (/settings/roles)
+   * ยังไม่มีใครได้บทบาท → ไม่ส่ง (ยกเว้นโหมดเดิมที่ยังไม่บังคับ login จะใช้อีเมล mock แบบเดิม)
    */
-  private async resolveRecipient(
+  private async resolveRecipients(
     projectId: string,
     project: {
       leader: { email: string | null; name: string | null } | null;
     },
     role: RecipientRole,
-    overrides: Partial<Record<RecipientRole, string>>,
-  ): Promise<{ email: string; label: string } | null> {
+  ): Promise<{ email: string; label: string }[]> {
     const label = StatusTransitionService.RECIPIENT_LABELS[role];
+    const emails = new Set<string>();
 
-    // 1) override จาก setting มาก่อนเสมอ
-    if (overrides[role]) {
-      return { email: overrides[role]!, label };
-    }
-
-    // 2) กรณีพิเศษที่มีแหล่งอีเมล "จริง" ต่อโครงการ
     if (role === "PROJECT_OWNER") {
-      return project.leader?.email
-        ? { email: project.leader.email, label }
-        : null;
-    }
-    if (role === "DEPT_HEAD") {
+      if (project.leader?.email) emails.add(project.leader.email);
+    } else if (role === "DEPT_HEAD") {
       const assignment = await this.getDepartmentHeadAssignment(projectId);
       if (assignment?.headUserId) {
         const head = await prisma.user.findUnique({
           where: { id: assignment.headUserId },
           select: { email: true },
         });
-        if (head?.email) return { email: head.email, label };
+        if (head?.email) emails.add(head.email);
+      }
+    } else {
+      const actorRole = StatusTransitionService.ACTOR_ROLE[role];
+      if (actorRole) {
+        const holders = await prisma.userRoleAssignment.findMany({
+          where: { role: actorRole },
+          select: { user: { select: { email: true } } },
+        });
+        for (const h of holders) if (h.user.email) emails.add(h.user.email);
       }
     }
 
-    // 3) fallback → mock actor
-    const mockKey = StatusTransitionService.MOCK_ROLE_KEY[role];
-    if (mockKey) {
-      return { email: mockActorByRole[mockKey].email, label };
+    // โหมดเดิม (ยังไม่บังคับ login) — ใช้อีเมล mock แบบก่อนมีระบบบทบาท
+    if (emails.size === 0 && !isAuthRequired()) {
+      const mockKey = StatusTransitionService.ACTOR_ROLE[role];
+      if (mockKey) emails.add(mockActorByRole[mockKey].email);
     }
-    return null;
+
+    return [...emails].map((email) => ({ email, label }));
   }
 
   /** ส่งอีเมลของเหตุการณ์หนึ่งไปยังผู้รับทุก role พร้อม log + กันส่งซ้ำ */
@@ -770,51 +760,44 @@ export class StatusTransitionService {
     const projectUrl = baseUrl ? `${baseUrl}/projects/${project.id}` : null;
     // กันส่งซ้ำเฉพาะภายในช่วงสถานะปัจจุบัน (re-entry สถานะเดิมจะส่งใหม่ได้)
     const dedupeSince = project.currentStatus?.enteredAt ?? new Date(0);
-    const overrides = await this.loadRoleEmailOverrides();
-
     for (const role of eventRecipients(event)) {
-      const recipient = await this.resolveRecipient(
-        projectId,
-        project,
-        role,
-        overrides,
-      );
-      if (!recipient?.email) continue;
+      const recipients = await this.resolveRecipients(projectId, project, role);
+      for (const recipient of recipients) {
+        const rendered = renderEventEmail(event, {
+          projectRef,
+          projectName: project.projectNameThai,
+          recipientLabel: recipient.label,
+          projectUrl,
+        });
 
-      const rendered = renderEventEmail(event, {
-        projectRef,
-        projectName: project.projectNameThai,
-        recipientLabel: recipient.label,
-        projectUrl,
-      });
+        const exists = await prisma.approvalEmailLog.findFirst({
+          where: {
+            projectId,
+            recipient: recipient.email,
+            subject: rendered.subject,
+            status: { in: ["SENT", "PENDING"] as EmailDeliveryStatus[] },
+            createdAt: { gte: dedupeSince },
+          },
+        });
+        if (exists) continue;
 
-      const exists = await prisma.approvalEmailLog.findFirst({
-        where: {
-          projectId,
-          recipient: recipient.email,
-          subject: rendered.subject,
-          status: { in: ["SENT", "PENDING"] as EmailDeliveryStatus[] },
-          createdAt: { gte: dedupeSince },
-        },
-      });
-      if (exists) continue;
+        const log = await prisma.approvalEmailLog.create({
+          data: {
+            projectId,
+            recipient: recipient.email,
+            recipientRole: role,
+            subject: rendered.subject,
+            status: "PENDING",
+          },
+        });
 
-      const log = await prisma.approvalEmailLog.create({
-        data: {
-          projectId,
-          recipient: recipient.email,
-          recipientRole: role,
-          subject: rendered.subject,
-          status: "PENDING",
-        },
-      });
-
-      await this.dispatchEmail(
-        log.id,
-        recipient.email,
-        rendered.subject,
-        rendered.html,
-      );
+        await this.dispatchEmail(
+          log.id,
+          recipient.email,
+          rendered.subject,
+          rendered.html,
+        );
+      }
     }
   }
 

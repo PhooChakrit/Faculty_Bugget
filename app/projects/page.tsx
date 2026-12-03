@@ -50,6 +50,8 @@ export default function ProjectListPage() {
     setRole: setUserRole,
     actors,
     me,
+    isRealSession,
+    canSwitchRole,
   } = useCurrentActor();
 
   const router = useRouter();
@@ -182,18 +184,20 @@ export default function ProjectListPage() {
                 ลบ ({selectedProjects.size})
               </Button>
             )}
-            <select
-              value={userRole}
-              onChange={(e) => setUserRole(e.target.value as ActorRole)}
-              className="h-9 rounded border border-slate-200 bg-slate-100 px-3 text-sm focus:ring-indigo-500"
-              title="บทบาท"
-            >
-              {actors.map((actor) => (
-                <option key={actor.id} value={actor.role}>
-                  {actor.name}
-                </option>
-              ))}
-            </select>
+            {canSwitchRole && (
+              <select
+                value={userRole}
+                onChange={(e) => setUserRole(e.target.value as ActorRole)}
+                className="h-9 rounded border border-slate-200 bg-slate-100 px-3 text-sm focus:ring-indigo-500"
+                title="บทบาท"
+              >
+                {actors.map((actor) => (
+                  <option key={actor.id} value={actor.role}>
+                    {isRealSession ? actor.role : actor.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <Button
               onClick={() => router.push("/add-project")}
               className="h-9 px-5 bg-indigo-600 hover:bg-indigo-700 transition-all font-medium"

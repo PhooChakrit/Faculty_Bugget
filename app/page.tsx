@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/Sidebar";
 import { FlaskConical } from "lucide-react";
+import { GreetingName } from "@/components/GreetingName";
 
 export default function Home() {
   return (
@@ -23,10 +24,10 @@ export default function Home() {
             คณะวิทยาศาสตร์ · ระบบบริหารงบประมาณโครงการ
           </p>
 
-          <h1 className="text-6xl font-bold text-slate-800 leading-tight">
+          <h1 className="text-5xl font-bold text-slate-800 leading-tight">
             สวัสดี,{" "}
             <span className="bg-gradient-to-r from-indigo-600 to-indigo-400 bg-clip-text text-transparent">
-              Dev
+              <GreetingName />
             </span>{" "}
             👋
           </h1>

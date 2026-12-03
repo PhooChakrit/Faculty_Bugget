@@ -102,6 +102,8 @@ export function useCurrentActor(initialRole: ActorRole = "USER") {
     actors,
     me,
     isRealSession,
+    // dropdown บทบาทแสดงเฉพาะเมื่อมีให้เลือกมากกว่า 1 (session จริงที่มีบทบาทเดียวจะไม่เห็น dropdown)
+    canSwitchRole: actors.length > 1,
     loading: me === null,
   };
 }
