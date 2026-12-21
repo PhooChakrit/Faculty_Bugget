@@ -9,12 +9,14 @@ interface BudgetAndNotesSectionProps {
   formData: FormData;
   notes: Notes;
   projectId?: string;
+  canEdit?: boolean;
 }
 
 export function BudgetAndNotesSection({
   formData,
   notes,
   projectId,
+  canEdit = true,
 }: BudgetAndNotesSectionProps) {
   const formatCurrency = (value: string | number) => {
     const num = typeof value === "string" ? parseFloat(value) : value;
@@ -84,7 +86,7 @@ export function BudgetAndNotesSection({
         <div>
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <h3 className="font-medium">งบประมาณ</h3>
-            <ExcelImportControl projectId={projectId} />
+            <ExcelImportControl projectId={projectId} canEdit={canEdit} />
           </div>
           <div className="border rounded-lg overflow-hidden">
             <table className="w-full">

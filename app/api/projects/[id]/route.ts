@@ -1,5 +1,9 @@
 import { NextRequest } from "next/server";
-import { isRealSessionActive } from "@/lib/actor";
+import {
+  actorErrorResponse,
+  assertCanManageProject,
+  isRealSessionActive,
+} from "@/lib/actor";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import {
@@ -74,6 +78,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
     projectIdSchema.parse({ id });
+    await assertCanManageProject(id);
 
     const body = await request.json();
     const data = updateProjectSchema.parse(body) as UpdateProjectInput;
@@ -91,7 +96,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       ...projectData
     } = data;
     // login จริง → เปลี่ยนเจ้าของโครงการผ่านหน้าแก้ไขไม่ได้ (คงคนเดิมไว้)
-    const leaderId = (await isRealSessionActive()) ? undefined : claimedLeaderId;
+    const leaderId = (await isRealSessionActive())
+      ? undefined
+      : claimedLeaderId;
 
     // Check if project exists
     const existingProject = await prisma.project.findUnique({
@@ -277,6 +284,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     return successResponse(project);
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -286,6 +295,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
     projectIdSchema.parse({ id });
+    await assertCanManageProject(id);
 
     // Check if project exists
     const existingProject = await prisma.project.findUnique({
@@ -303,6 +313,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     return successResponse({ message: "Project deleted successfully" });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

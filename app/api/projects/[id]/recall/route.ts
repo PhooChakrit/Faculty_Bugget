@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertCanManageProject, actorErrorResponse } from "@/lib/actor";
 import { statusService } from "@/lib/status-service";
 
 /**
@@ -17,6 +18,7 @@ export async function POST(
 ) {
   try {
     const { id: projectId } = await params;
+    await assertCanManageProject(projectId);
     const body = await request.json();
 
     const { userId, reason } = body;
@@ -41,6 +43,8 @@ export async function POST(
       message: "ส่งคำขอเรียกคืนเอกสารแล้ว รอหัวหน้าภาครับรอง",
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     console.error("Recall document error:", error);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการเรียกคืนเอกสาร" },

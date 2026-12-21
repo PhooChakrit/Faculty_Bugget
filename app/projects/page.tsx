@@ -26,6 +26,8 @@ interface ProjectSummary {
   projectCode: string | null;
   receiptNumber: string | null;
   projectNameThai: string;
+  leaderId: string;
+  coLeaderId: string | null;
   leader: { name: string } | null;
   department: string;
   status: string;
@@ -52,14 +54,17 @@ export default function ProjectListPage() {
     me,
     isRealSession,
     canSwitchRole,
+    ownsProject,
+    canManage,
   } = useCurrentActor();
 
   const router = useRouter();
 
   // ปุ่ม "แก้ไขโครงการ" แสดงเมื่อ: ฝ่ายวิจัยเห็นได้ทุกโครงการ,
-  // เจ้าของโครงการเห็นเฉพาะโครงการที่ถูกส่งกลับแก้ไข (RECALL)
-  const canEditProject = (statusCode: string | null) =>
-    userRole === "งานวิจัย" || (userRole === "USER" && statusCode === "RECALL");
+  // เจ้าของโครงการเห็นเฉพาะโครงการของตัวเองที่ถูกส่งกลับแก้ไข (RECALL)
+  const canEditProject = (p: ProjectSummary) =>
+    userRole === "งานวิจัย" ||
+    (userRole === "USER" && p.currentStatusCode === "RECALL" && ownsProject(p));
 
   const fetchProjects = async () => {
     try {
@@ -118,15 +123,23 @@ export default function ProjectListPage() {
 
     setIsDeleting(true);
     try {
-      const deletePromises = Array.from(selectedProjects).map((id) =>
-        fetch(`/api/projects/${id}`, { method: "DELETE" }),
+      const results = await Promise.all(
+        Array.from(selectedProjects).map(async (id) => ({
+          id,
+          ok: await fetch(`/api/projects/${id}`, { method: "DELETE" })
+            .then((response) => response.ok)
+            .catch(() => false),
+        })),
       );
+      const deleted = new Set(results.filter((r) => r.ok).map((r) => r.id));
+      const failed = results.filter((r) => !r.ok).map((r) => r.id);
 
-      await Promise.all(deletePromises);
-
-      // Remove deleted from state
-      setProjects((prev) => prev.filter((p) => !selectedProjects.has(p.id)));
-      setSelectedProjects(new Set());
+      // เอาออกจากหน้าจอเฉพาะรายการที่ลบสำเร็จจริง
+      setProjects((prev) => prev.filter((p) => !deleted.has(p.id)));
+      setSelectedProjects(new Set(failed));
+      if (failed.length > 0) {
+        alert(`ลบไม่สำเร็จ ${failed.length} โครงการ`);
+      }
     } catch (error) {
       console.error("Failed to delete projects:", error);
       alert("เกิดข้อผิดพลาดในการลบโครงการ");
@@ -136,7 +149,10 @@ export default function ProjectListPage() {
   };
 
   const isProjectEditable = (p: ProjectSummary) =>
-    p.currentStatusCode === "DRAFT" || p.currentStatusCode === "STATUS_0";
+    canManage(p) &&
+    (p.currentStatusCode === "DRAFT" || p.currentStatusCode === "STATUS_0");
+
+  const deletableProjects = filteredProjects.filter(canManage);
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-[family-name:var(--font-sarabun)]">
@@ -221,13 +237,14 @@ export default function ProjectListPage() {
                         type="checkbox"
                         className="rounded border-slate-600 bg-slate-700 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-slate-800 w-4 h-4 cursor-pointer"
                         checked={
-                          filteredProjects.length > 0 &&
-                          selectedProjects.size === filteredProjects.length
+                          deletableProjects.length > 0 &&
+                          selectedProjects.size === deletableProjects.length
                         }
+                        disabled={deletableProjects.length === 0}
                         onChange={(e) => {
                           if (e.target.checked) {
                             setSelectedProjects(
-                              new Set(filteredProjects.map((p) => p.id)),
+                              new Set(deletableProjects.map((p) => p.id)),
                             );
                           } else {
                             setSelectedProjects(new Set());
@@ -302,7 +319,13 @@ export default function ProjectListPage() {
                         >
                           <input
                             type="checkbox"
-                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30"
+                            disabled={!canManage(project)}
+                            title={
+                              canManage(project)
+                                ? undefined
+                                : "ลบได้เฉพาะหัวหน้าโครงการหรืองานวิจัย"
+                            }
                             checked={selectedProjects.has(project.id)}
                             onChange={(e) => {
                               const newSelected = new Set(selectedProjects);
@@ -350,7 +373,7 @@ export default function ProjectListPage() {
                             className="flex items-center justify-center gap-0.5"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            {canEditProject(project.currentStatusCode) && (
+                            {canEditProject(project) && (
                               <Button
                                 variant="ghost"
                                 size="icon"
