@@ -24,6 +24,8 @@ import axios from "axios";
 
 interface ExcelImportControlProps {
   projectId?: string;
+  /** false = ดาวน์โหลดได้อย่างเดียว */
+  canEdit?: boolean;
 }
 
 type ImportStatus = "idle" | "selected" | "uploading" | "success" | "error";
@@ -34,7 +36,10 @@ interface ExcelFileInfo {
   uploadedAt: string;
 }
 
-export function ExcelImportControl({ projectId }: ExcelImportControlProps) {
+export function ExcelImportControl({
+  projectId,
+  canEdit = true,
+}: ExcelImportControlProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -207,33 +212,37 @@ export function ExcelImportControl({ projectId }: ExcelImportControlProps) {
               >
                 <Download size={14} />
               </Button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="text-red-400 hover:text-red-600 hover:bg-red-50"
-                onClick={handleDelete}
-                disabled={deleting}
-                title="ลบไฟล์"
-              >
-                {deleting ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Trash2 size={14} />
-                )}
-              </Button>
+              {canEdit && (
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="text-red-400 hover:text-red-600 hover:bg-red-50"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  title="ลบไฟล์"
+                >
+                  {deleting ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Trash2 size={14} />
+                  )}
+                </Button>
+              )}
             </div>
           )}
 
-          <Button
-            id="import-excel-button"
-            variant="outline"
-            size="sm"
-            className="gap-2 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 transition-all"
-            onClick={() => setDialogOpen(true)}
-          >
-            <Upload size={16} />
-            {existingFile ? "เปลี่ยนไฟล์" : "นำเข้า Excel"}
-          </Button>
+          {canEdit && (
+            <Button
+              id="import-excel-button"
+              variant="outline"
+              size="sm"
+              className="gap-2 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 transition-all"
+              onClick={() => setDialogOpen(true)}
+            >
+              <Upload size={16} />
+              {existingFile ? "เปลี่ยนไฟล์" : "นำเข้า Excel"}
+            </Button>
+          )}
         </div>
 
         {/* Show upload date */}

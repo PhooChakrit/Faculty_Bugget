@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { ensureMockActor } from "@/lib/ensure-mock-actor";
 import { actorRoles, isActorRole, type ActorRole } from "@/lib/mock-actors";
+import { canManageProject, isProjectOwner } from "@/lib/project-permissions";
 import { getSession, isAuthRequired, type SessionData } from "@/lib/session";
 
 /**
@@ -142,11 +143,33 @@ export async function assertProjectOwner(
     select: { leaderId: true, coLeaderId: true },
   });
   if (!project) return; // ให้ route ตอบ 404 ตามปกติ
-  if (
-    project.leaderId !== actor.user.id &&
-    project.coLeaderId !== actor.user.id
-  ) {
+  if (!isProjectOwner(project, actor.user.id)) {
     throw new ActorError(403, "เฉพาะหัวหน้าโครงการเท่านั้นที่ทำรายการนี้ได้");
+  }
+}
+
+/**
+ * แก้ไข/ลบข้อมูลโครงการ ทำได้เฉพาะเจ้าของโครงการหรืองานวิจัย
+ * ใช้กับ route ที่หน้าเว็บไม่ได้ส่ง actorRole มา — ดูจาก session โดยตรง
+ * โหมดเดิมและ dev session ปล่อยผ่านเหมือน assertProjectOwner
+ */
+export async function assertCanManageProject(projectId: string): Promise<void> {
+  if (!isAuthRequired()) return;
+  const session = await getSession();
+  if (!session) throw new ActorError(401, "กรุณาเข้าสู่ระบบ");
+  if (session.dev) return;
+
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { leaderId: true, coLeaderId: true },
+  });
+  if (!project) return; // ให้ route ตอบ 404 ตามปกติ
+  const roles = await getUserRoles(session.userId);
+  if (!canManageProject(project, session.userId, roles)) {
+    throw new ActorError(
+      403,
+      "เฉพาะหัวหน้าโครงการหรืองานวิจัยเท่านั้นที่แก้ไขหรือลบโครงการนี้ได้",
+    );
   }
 }
 

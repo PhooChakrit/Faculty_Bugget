@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  canManageProject,
+  isProjectOwner,
+  type ProjectOwners,
+} from "@/lib/project-permissions";
+import {
   mockActorByRole,
   mockActors,
   type ActorRole,
@@ -95,7 +100,17 @@ export function useCurrentActor(initialRole: ActorRole = "USER") {
         }
       : mockActorByRole[effectiveRole];
 
+  // ซ่อนปุ่มที่ server จะปฏิเสธ — โหมดเดิม/dev session ทำได้ทุกโครงการเหมือนเดิม
+  const userId = me?.user?.userId;
+  const ownsProject = (project: ProjectOwners) =>
+    me !== null && (!isRealSession || isProjectOwner(project, userId));
+  const canManage = (project: ProjectOwners) =>
+    me !== null &&
+    (!isRealSession || canManageProject(project, userId, me.roles));
+
   return {
+    ownsProject,
+    canManage,
     role: effectiveRole,
     setRole,
     currentActor,

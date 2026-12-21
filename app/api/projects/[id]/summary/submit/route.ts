@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertCanManageProject, actorErrorResponse } from "@/lib/actor";
 import prisma from "@/lib/prisma";
 import { statusService } from "@/lib/status-service";
 
@@ -18,6 +19,7 @@ export async function POST(
 ) {
   try {
     const { id: projectId } = await params;
+    await assertCanManageProject(projectId);
     const body = await request.json();
 
     const userId = typeof body?.userId === "string" ? body.userId.trim() : "";
@@ -105,6 +107,8 @@ export async function POST(
       currentStatusCode: project.currentStatusCode,
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     console.error("Summary submit error:", error);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการส่งสรุปโครงการ" },

@@ -1,5 +1,9 @@
 import { NextRequest } from "next/server";
-import { resolveActor, actorErrorResponse } from "@/lib/actor";
+import {
+  resolveActor,
+  assertProjectOwner,
+  actorErrorResponse,
+} from "@/lib/actor";
 import prisma from "@/lib/prisma";
 import { successResponse, handleApiError } from "@/lib/api-response";
 import { statusService } from "@/lib/status-service";
@@ -89,9 +93,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const actorUser = (
-      await resolveActor(payload.actorRole, payload.actorUserId)
-    ).user;
+    const actor = await resolveActor(payload.actorRole, payload.actorUserId);
+    // ยื่น/ปิดโครงการ (USER) ได้เฉพาะเจ้าของโครงการ
+    await assertProjectOwner(actor, id);
+    const actorUser = actor.user;
     if (!actorUser) {
       return Response.json(
         { error: "ไม่พบผู้ใช้สำหรับบันทึก action/status log" },

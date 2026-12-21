@@ -29,6 +29,8 @@ import {
 import { BasicInfoSection } from "./components/sections/BasicInfoSection";
 import { ClassificationsSection } from "./components/sections/ClassificationsSection";
 import { ProjectDetailsSection } from "./components/sections/ProjectDetailsSection";
+import { useCurrentActor } from "@/lib/use-current-actor";
+import type { ProjectOwners } from "@/lib/project-permissions";
 import { BudgetAndNotesSection } from "./components/sections/BudgetAndNotesSection";
 
 import {
@@ -119,6 +121,10 @@ function AddProjectContent() {
   const [hydrated, setHydrated] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // เจ้าของโครงการที่โหลดมา (null = โครงการใหม่) — ใช้กันคนอื่นเปิดฟอร์มแก้ไขจากลิงก์
+  const [owners, setOwners] = useState<ProjectOwners | null>(null);
+  const { canManage, loading: loadingActor } = useCurrentActor();
+
   const lastSyncedRef = useRef<Record<string, unknown> | null>(null);
   const leaderIdRef = useRef(DEFAULT_LEADER_ID);
   const draftJustCreatedRef = useRef(false);
@@ -157,6 +163,7 @@ function AddProjectContent() {
         const { form, collaborators: col, notes: n } = projectApiToFormState(p);
         leaderIdRef.current = p.leaderId || DEFAULT_LEADER_ID;
         currentStatusRef.current = p.currentStatusCode ?? null;
+        setOwners({ leaderId: p.leaderId, coLeaderId: p.coLeaderId });
         methods.reset(form);
         setCollaborators(col);
         setNotes(n);
@@ -333,12 +340,17 @@ function AddProjectContent() {
     );
   }
 
-  if (loadError) {
+  const noPermission = owners !== null && !loadingActor && !canManage(owners);
+  const blockedMessage =
+    loadError ??
+    (noPermission ? "แก้ไขได้เฉพาะหัวหน้าโครงการหรืองานวิจัยเท่านั้น" : null);
+
+  if (blockedMessage) {
     return (
       <div className="flex min-h-screen">
         <Sidebar />
         <main className="flex-1 p-8 bg-slate-50 flex flex-col items-center justify-center gap-4">
-          <p className="text-red-600">{loadError}</p>
+          <p className="text-red-600">{blockedMessage}</p>
           <Button type="button" onClick={() => router.push("/projects")}>
             กลับไปรายการโครงการ
           </Button>

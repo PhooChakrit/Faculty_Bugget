@@ -56,6 +56,8 @@ type MeetingFormState = {
 };
 
 type ProjectRecord = {
+  leaderId?: string;
+  coLeaderId?: string | null;
   id: string;
   currentStatusCode?: string | null;
   status1?: string | null;
@@ -111,6 +113,8 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     me,
     isRealSession,
     canSwitchRole,
+    ownsProject,
+    canManage,
   } = useCurrentActor();
   const [savingAction, setSavingAction] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<{
@@ -688,7 +692,11 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
 
                 <div className="flex flex-wrap gap-2">
                   {workflowActions
-                    .filter((action) => action.role === userRole)
+                    .filter(
+                      (action) =>
+                        action.role === userRole &&
+                        (action.role !== "USER" || ownsProject(projectData)),
+                    )
                     .map((action) => (
                       <Button
                         key={action.action}
@@ -754,7 +762,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                             })}
                           </span>
                         )}
-                        {userRole === "USER" && (
+                        {userRole === "USER" && ownsProject(projectData) && (
                           <Button
                             size="icon"
                             variant="ghost"
@@ -776,7 +784,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                         ยังไม่มีไฟล์รายงานจากเจ้าของโครงการ
                       </div>
                     )}
-                    {userRole === "USER" && (
+                    {userRole === "USER" && ownsProject(projectData) && (
                       <div className="mt-2">
                         <input
                           ref={reportFileInputRef}
@@ -931,6 +939,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
               formData={formData}
               notes={notes}
               projectId={projectData?.id ?? projectId}
+              canEdit={projectData ? canManage(projectData) : false}
             />
           </div>
         </div>

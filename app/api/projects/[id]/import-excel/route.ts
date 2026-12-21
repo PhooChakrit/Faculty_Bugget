@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { assertCanManageProject, actorErrorResponse } from "@/lib/actor";
 import prisma from "@/lib/prisma";
 import {
   successResponse,
@@ -14,6 +15,7 @@ type RouteParams = {
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
+    await assertCanManageProject(id);
 
     // Verify project exists
     const existingProject = await prisma.project.findUnique({
@@ -62,6 +64,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }
@@ -106,6 +110,7 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
 export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
+    await assertCanManageProject(id);
 
     const existingProject = await prisma.project.findUnique({
       where: { id },
@@ -127,6 +132,8 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
 
     return successResponse({ message: "ลบไฟล์สำเร็จ" });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     return handleApiError(error);
   }
 }

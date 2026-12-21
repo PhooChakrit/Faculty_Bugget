@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertCanManageProject, actorErrorResponse } from "@/lib/actor";
 import prisma from "@/lib/prisma";
 import { StatusCode } from "@/app/generated/prisma/client";
 import { formatStatusDisplay } from "@/lib/status-constants";
@@ -13,6 +14,7 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
+    await assertCanManageProject(id);
 
     const project = await prisma.project.findUnique({
       where: { id },
@@ -46,6 +48,8 @@ export async function POST(
       message: "ส่งคำขอแก้ไขเอกสารเรียบร้อย",
     });
   } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
     console.error("Request revision error:", error);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการส่งคำขอแก้ไขเอกสาร" },
