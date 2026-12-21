@@ -9,7 +9,7 @@ import type {
 import { allowedTransitions, statusLabels } from "./status-constants";
 import { generateProjectId } from "./generate-project-id";
 import { mockActorByRole } from "./mock-actors";
-import { isAuthRequired } from "./session-token";
+import { allowMockDepartmentHead, isAuthRequired } from "./session-token";
 import {
   eventRecipients,
   renderEventEmail,
@@ -48,8 +48,6 @@ type RecallReviewDecision = "APPROVE" | "REJECT";
 const RECALL_REQUEST_TAG = "RECALL_REQUEST";
 const RECALL_APPROVED_PREFIX = "RECALL_APPROVED";
 const RECALL_REJECTED_PREFIX = "RECALL_REJECTED";
-const SCIENCE_DEPARTMENT_CODE = "sci";
-const SCIENCE_DEPARTMENT_LABEL = "ภาควิชาวิทยาศาสตร์";
 
 // ── SMTP transporter (singleton) ───────────────────────────────
 // Gmail: SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_SECURE=false,
@@ -104,10 +102,10 @@ export class StatusTransitionService {
     });
 
     if (!assignment) {
-      if (department === SCIENCE_DEPARTMENT_CODE) {
+      if (allowMockDepartmentHead()) {
         return {
           department,
-          headUserId: mockActorByRole[SCIENCE_DEPARTMENT_LABEL].id,
+          headUserId: mockActorByRole["ภาควิชาวิทยาศาสตร์"].id,
         };
       }
 

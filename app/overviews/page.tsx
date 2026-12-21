@@ -1,5 +1,6 @@
 "use client";
 
+import { departmentLabel } from "@/lib/departments";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -1149,7 +1150,7 @@ export default function ProjectTrackingPage() {
         p.projectCode.toLowerCase().includes(query) ||
         p.memoTitle.toLowerCase().includes(query) ||
         p.vendorCode.toLowerCase().includes(query) ||
-        p.department.toLowerCase().includes(query);
+        departmentLabel(p.department).toLowerCase().includes(query);
       const matchesDepartment =
         departmentFilter === "all" || p.department === departmentFilter;
       const matchesStatus =
@@ -1287,7 +1288,9 @@ export default function ProjectTrackingPage() {
 
   const departments = useMemo(() => {
     const depts = new Set(projects.map((p) => p.department).filter(Boolean));
-    return Array.from(depts).sort();
+    return Array.from(depts).sort((a, b) =>
+      departmentLabel(a).localeCompare(departmentLabel(b), "th"),
+    );
   }, [projects]);
 
   // Helper to render cell content based on column definition
@@ -1295,7 +1298,10 @@ export default function ProjectTrackingPage() {
     project: EnhancedProjectData,
     col: (typeof COLUMNS)[0],
   ) => {
-    const value = project[col.key as keyof EnhancedProjectData];
+    const value =
+      col.key === "department"
+        ? departmentLabel(project.department)
+        : project[col.key as keyof EnhancedProjectData];
     const isEditable = col.editable && hasPermission(col.key);
     const isEditing =
       editingCell?.projectId === project.id && editingCell?.field === col.key;
@@ -1983,7 +1989,7 @@ export default function ProjectTrackingPage() {
                 <option value="all">ทุกภาควิชา</option>
                 {departments.map((dept) => (
                   <option key={dept} value={dept}>
-                    {dept}
+                    {departmentLabel(dept)}
                   </option>
                 ))}
               </select>

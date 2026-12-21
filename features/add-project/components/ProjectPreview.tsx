@@ -1,8 +1,8 @@
+import { departmentLabel } from "@/lib/departments";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { FormData, Collaborator, Notes } from "../types";
 import {
-  departmentOptions,
   serviceTypeOptions,
   strategyOptions,
   targetGroupOptions,
@@ -76,7 +76,7 @@ export function ProjectPreview({
           )}
           <Row
             label="หน่วยงาน/ภาควิชาที่รับผิดชอบ"
-            value={getLabel(formData.department, departmentOptions)}
+            value={departmentLabel(formData.department)}
           />
           <Row
             label="ร่วมกับ (ถ้ามี)"

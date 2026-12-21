@@ -15,6 +15,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import { departmentLabel } from "@/lib/departments";
 import { getStatusBadge } from "@/lib/status-constants";
 import { type ActorRole } from "@/lib/mock-actors";
 import { useCurrentActor } from "@/lib/use-current-actor";
@@ -106,7 +107,7 @@ export default function ProjectListPage() {
         p.projectCode?.toLowerCase().includes(lowerQuery) ||
         p.projectNameThai?.toLowerCase().includes(lowerQuery) ||
         p.receiptNumber?.toLowerCase().includes(lowerQuery) ||
-        p.department?.toLowerCase().includes(lowerQuery),
+        departmentLabel(p.department).toLowerCase().includes(lowerQuery),
     );
   }, [projects, searchQuery]);
 
@@ -360,7 +361,7 @@ export default function ProjectListPage() {
                           </div>
                         </td>
                         <td className="p-3 align-middle text-sm text-slate-600 border-r border-slate-100">
-                          {project.department || "-"}
+                          {departmentLabel(project.department) || "-"}
                         </td>
                         <td className="p-3 align-middle text-sm text-slate-600 border-r border-slate-100">
                           {project.leader?.name || "-"}

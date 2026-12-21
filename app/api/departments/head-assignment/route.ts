@@ -3,10 +3,26 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { actorRoles } from "@/lib/mock-actors";
 import { resolveActor, actorErrorResponse } from "@/lib/actor";
+import {
+  findOrCreateUserByEmail,
+  RoleAssignmentError,
+} from "@/lib/role-assignments";
+import { isDepartment } from "@/lib/departments";
+
+// ต้องตรงกับค่าที่ฟอร์มโครงการบันทึกใน Project.department
+const departmentSchema = z.string().trim().refine(isDepartment, {
+  message: "ไม่มีภาควิชานี้ในระบบ",
+});
 
 const upsertAssignmentSchema = z.object({
-  department: z.string().min(1),
-  headUserId: z.string().min(1),
+  department: departmentSchema,
+  email: z.string().min(3),
+  actorRole: z.enum(actorRoles),
+  actorUserId: z.string().min(1),
+});
+
+const deleteAssignmentSchema = z.object({
+  department: z.string().trim().min(1),
   actorRole: z.enum(actorRoles),
   actorUserId: z.string().min(1),
 });
@@ -62,31 +78,16 @@ export async function POST(request: NextRequest) {
     }
 
     const actor = await resolveActor(payload.actorRole, payload.actorUserId);
-    payload.actorUserId = actor.user.id;
-
-    const [headUser, assignedByUser] = await Promise.all([
-      prisma.user.findUnique({ where: { id: payload.headUserId } }),
-      prisma.user.findUnique({ where: { id: payload.actorUserId } }),
-    ]);
-
-    if (!headUser || !assignedByUser) {
-      return NextResponse.json(
-        { error: "ไม่พบผู้ใช้สำหรับการกำหนดหัวหน้าภาค" },
-        { status: 400 },
-      );
-    }
+    const headUser = await findOrCreateUserByEmail(payload.email);
+    const change = {
+      headUserId: headUser.id,
+      assignedByUserId: actor.user.id,
+    };
 
     const assignment = await prisma.departmentHeadAssignment.upsert({
-      where: { department: payload.department.trim() },
-      create: {
-        department: payload.department.trim(),
-        headUserId: payload.headUserId,
-        assignedByUserId: payload.actorUserId,
-      },
-      update: {
-        headUserId: payload.headUserId,
-        assignedByUserId: payload.actorUserId,
-      },
+      where: { department: payload.department },
+      create: { department: payload.department, ...change },
+      update: change,
       include: {
         headUser: { select: { id: true, name: true, email: true } },
         assignedByUser: { select: { id: true, name: true, email: true } },
@@ -97,6 +98,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const actorResponse = actorErrorResponse(error);
     if (actorResponse) return actorResponse;
+    if (error instanceof RoleAssignmentError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "ข้อมูลไม่ถูกต้อง", details: error.flatten() },
@@ -107,6 +114,46 @@ export async function POST(request: NextRequest) {
     console.error("Upsert department head assignment error:", error);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการกำหนดหัวหน้าภาค" },
+      { status: 500 },
+    );
+  }
+}
+
+// DELETE /api/departments/head-assignment
+// Only งานวิจัย can manage assignment
+export async function DELETE(request: NextRequest) {
+  try {
+    const payload = deleteAssignmentSchema.parse(await request.json());
+
+    if (payload.actorRole !== "งานวิจัย") {
+      return NextResponse.json(
+        { error: "เฉพาะงานวิจัยเท่านั้นที่กำหนดหัวหน้าภาคได้" },
+        { status: 403 },
+      );
+    }
+    await resolveActor(payload.actorRole, payload.actorUserId);
+
+    const { count } = await prisma.departmentHeadAssignment.deleteMany({
+      where: { department: payload.department },
+    });
+    if (count === 0) {
+      return NextResponse.json({ error: "ไม่พบรายการ" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    const actorResponse = actorErrorResponse(error);
+    if (actorResponse) return actorResponse;
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "ข้อมูลไม่ถูกต้อง", details: error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    console.error("Delete department head assignment error:", error);
+    return NextResponse.json(
+      { error: "เกิดข้อผิดพลาดในการลบหัวหน้าภาค" },
       { status: 500 },
     );
   }

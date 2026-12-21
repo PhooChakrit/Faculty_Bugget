@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import { departmentOptions } from "@/lib/departments";
 import { Sidebar } from "@/components/Sidebar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Collaborator, FormData, Notes } from "./types";
@@ -34,7 +35,6 @@ import type { ProjectOwners } from "@/lib/project-permissions";
 import { BudgetAndNotesSection } from "./components/sections/BudgetAndNotesSection";
 
 import {
-  departmentOptions,
   serviceTypeOptions,
   strategyOptions,
   targetGroupOptions,
@@ -458,7 +458,7 @@ function AddProjectContent() {
                             "Budget Recording System Test Project",
                           leaderName: "สมชาย ทดสอบ",
                           leaderPosition: "อาจารย์ประจำภาควิชา",
-                          department: "sci",
+                          department: "chem",
                           leaderEmail: "somchai.t@chula.ac.th",
                           coLeaderName: "สมหญิง รักเรียน",
                           coLeaderEmail: "somying.r@chula.ac.th",
