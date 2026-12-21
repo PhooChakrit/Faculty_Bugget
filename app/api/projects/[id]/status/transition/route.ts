@@ -125,7 +125,7 @@ export async function POST(
     if (isDeptGateForward) {
       const isAssignedHead = await statusService.isAssignedDepartmentHead(
         projectId,
-        userId,
+        actorUser.id,
       );
       if (!isAssignedHead) {
         return NextResponse.json(

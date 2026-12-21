@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isDepartment } from "@/lib/departments";
 
 // Income Item Schema
 const incomeItemSchema = z.object({
@@ -48,7 +49,9 @@ export const formDataSchema = z
     projectNameEng: z.string().optional(),
     leaderName: z.string().min(1, "กรุณากรอกชื่อหัวหน้าโครงการ"),
     leaderPosition: z.string().min(1, "กรุณากรอกตำแหน่ง"),
-    department: z.string().min(1, "กรุณาเลือกหน่วยงาน/ภาควิชาที่รับผิดชอบ"),
+    department: z
+      .string()
+      .refine(isDepartment, "กรุณาเลือกหน่วยงาน/ภาควิชาที่รับผิดชอบ"),
     leaderEmail: z
       .string()
       .min(1, "กรุณากรอกอีเมลหัวหน้าโครงการ")

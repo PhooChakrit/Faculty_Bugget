@@ -111,6 +111,14 @@ export function isDevLoginEnabled(host: string | null | undefined): boolean {
   return !PRODUCTION_HOSTS.includes(hostname);
 }
 
+/**
+ * ใช้หัวหน้าภาคจำลองแทนภาคที่ยังไม่กำหนดได้ไหม — เฉพาะตอนพัฒนา
+ * ระบบจริงต้องกำหนดหัวหน้าภาคที่ /settings/roles เท่านั้น
+ */
+export function allowMockDepartmentHead(): boolean {
+  return !isAuthRequired() || process.env.DEV_LOGIN_ENABLED === "true";
+}
+
 /** host ที่ผู้ใช้เรียกจริง (หลัง Caddy) */
 export function requestHost(headers: Headers): string | null {
   return headers.get("x-forwarded-host") ?? headers.get("host");

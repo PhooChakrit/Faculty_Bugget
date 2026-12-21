@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BarChart3, Calculator, Layers3, Loader2, Wallet } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
+import { departmentLabel } from "@/lib/departments";
 import { Card } from "@/components/ui/card";
 
 type DashboardSummary = {
@@ -227,7 +228,7 @@ export default function ExpenseDashboardPage() {
                 <option value="all">ทุกภาควิชา</option>
                 {(data?.filters.departments ?? []).map((department) => (
                   <option key={department} value={department}>
-                    {department}
+                    {departmentLabel(department)}
                   </option>
                 ))}
               </select>
@@ -380,7 +381,7 @@ export default function ExpenseDashboardPage() {
                               <tr key={item.department}>
                                 <td className="p-3">
                                   <div className="font-medium text-slate-700">
-                                    {item.department}
+                                    {departmentLabel(item.department)}
                                   </div>
                                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
                                     <div
@@ -521,7 +522,7 @@ export default function ExpenseDashboardPage() {
                               </Link>
                             </td>
                             <td className="p-3 text-slate-600">
-                              {project.department}
+                              {departmentLabel(project.department)}
                             </td>
                             <td className="p-3 text-slate-600">
                               {project.fiscalYear}

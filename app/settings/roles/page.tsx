@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DepartmentHeadSettings } from "@/components/DepartmentHeadSettings";
 import { SessionBadge } from "@/components/SessionBadge";
 import { useCurrentActor } from "@/lib/use-current-actor";
 
@@ -109,8 +110,7 @@ export default function RoleSettingsPage() {
               </h1>
               <p className="text-sm text-slate-500">
                 กำหนดบทบาท (งานวิจัย, งานคลัง ฯลฯ)
-                ให้บุคลากรที่เข้าผ่านหน้ากลางของคณะ ·
-                หัวหน้าภาควิชากำหนดที่หน้าสรุปโครงการ
+                ให้บุคลากรที่เข้าผ่านหน้ากลางของคณะ · และกำหนดหัวหน้าภาควิชา
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -288,6 +288,12 @@ export default function RoleSettingsPage() {
                   </tbody>
                 </table>
               </Card>
+
+              <DepartmentHeadSettings
+                actorRole={role}
+                actorUserId={actorUserId}
+                users={users}
+              />
             </>
           )}
         </div>

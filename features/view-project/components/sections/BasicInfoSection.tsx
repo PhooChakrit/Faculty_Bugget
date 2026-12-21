@@ -1,3 +1,4 @@
+import { departmentLabel } from "@/lib/departments";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormData, Collaborator } from "@/features/add-project/types";
@@ -5,19 +6,13 @@ import { Separator } from "@/components/ui/separator";
 
 interface BasicInfoSectionProps {
   formData: FormData;
-  departmentOptions: { value: string; label: string }[];
   collaborators: Collaborator[];
 }
 
 export function BasicInfoSection({
   formData,
-  departmentOptions,
   collaborators,
 }: BasicInfoSectionProps) {
-  const getDepartmentLabel = (value: string) => {
-    return departmentOptions.find((opt) => opt.value === value)?.label || value;
-  };
-
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
     return new Date(dateStr).toLocaleDateString("th-TH", {
@@ -78,9 +73,7 @@ export function BasicInfoSection({
             หน่วยงาน/ภาควิชาที่รับผิดชอบ
           </Label>
           <div className="text-base">
-            {formData.department
-              ? getDepartmentLabel(formData.department)
-              : "-"}
+            {formData.department ? departmentLabel(formData.department) : "-"}
           </div>
         </div>
 

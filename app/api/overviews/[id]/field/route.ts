@@ -322,13 +322,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         const requestedUser = actorUserId
           ? await ensureMockActor(actorUserId)
           : null;
-        const departmentHeadAssignment = isDeptApproval
-          ? await statusService.getDepartmentHeadAssignment(id)
-          : null;
-        const transitionUserId =
-          departmentHeadAssignment?.headUserId ??
-          requestedUser?.id ??
-          project.leader.id;
+        const transitionUserId = requestedUser?.id ?? project.leader.id;
 
         if (isDeptApproval) {
           const isAssignedHead = await statusService.isAssignedDepartmentHead(

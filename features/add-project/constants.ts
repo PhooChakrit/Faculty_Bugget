@@ -1,11 +1,3 @@
-export const departmentOptions = [
-  { value: "sci", label: "ภาควิชาวิทยาศาสตร์" },
-  { value: "chem", label: "ภาควิชาเคมี" },
-  { value: "bio", label: "ภาควิชาชีววิทยา" },
-  { value: "phy", label: "ภาควิชาฟิสิกส์" },
-  { value: "math", label: "ภาควิชาคณิตศาสตร์" },
-];
-
 export const serviceTypeOptions = [
   { value: "1", label: "อภิปราย บรรยาย อบรม ประชุม สัมมนา" },
   { value: "2", label: "ออกแบบ ประดิษฐ์ วางแผน วางระบบ เขียน แปล" },

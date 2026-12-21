@@ -4,11 +4,10 @@ import { successResponse, handleApiError } from "@/lib/api-response";
 import { listOverviewsQuerySchema } from "./schema";
 import { Prisma, ProjectStatus } from "@/app/generated/prisma/client";
 import { actorRoles, mockActorByRole, type ActorRole } from "@/lib/mock-actors";
+import { allowMockDepartmentHead } from "@/lib/session-token";
 import { formatStatusDisplay } from "@/lib/status-constants";
 
 const INTERNAL_REVIEW_CHECKED_NOTE = "INTERNAL_REVIEW_CHECKED";
-const SCIENCE_DEPARTMENT_CODE = "sci";
-const SCIENCE_DEPARTMENT_LABEL = "ภาควิชาวิทยาศาสตร์";
 
 // Typed project payload used in this route
 type ProjectWithRelations = Prisma.ProjectGetPayload<{
@@ -393,15 +392,14 @@ export async function GET(request: NextRequest) {
       const departmentHeadAssignment = assignmentByDepartment.get(
         project.department,
       );
-      const scienceDepartmentHead =
-        project.department === SCIENCE_DEPARTMENT_CODE
-          ? mockActorByRole[SCIENCE_DEPARTMENT_LABEL]
-          : null;
+      const mockDepartmentHead = allowMockDepartmentHead()
+        ? mockActorByRole["ภาควิชาวิทยาศาสตร์"]
+        : null;
       const departmentHeadUserId =
-        departmentHeadAssignment?.headUserId ?? scienceDepartmentHead?.id ?? "";
+        departmentHeadAssignment?.headUserId ?? mockDepartmentHead?.id ?? "";
       const departmentHeadName =
         departmentHeadAssignment?.headUser.name ??
-        scienceDepartmentHead?.name ??
+        mockDepartmentHead?.name ??
         "";
 
       const releaseChecklist = {
@@ -575,10 +573,9 @@ export async function GET(request: NextRequest) {
           project.electricityFeeActualFileName || "",
         _electricityFeeActualFileType:
           project.electricityFeeActualFileType || "",
-        _electricityFeeActualUploadedAt:
-          project.electricityFeeActualUploadedAt
-            ? formatThaiDate(project.electricityFeeActualUploadedAt)
-            : "",
+        _electricityFeeActualUploadedAt: project.electricityFeeActualUploadedAt
+          ? formatThaiDate(project.electricityFeeActualUploadedAt)
+          : "",
         _electricityFeeActualDownloadUrl: project.electricityFeeActualFileName
           ? `/api/overviews/${project.id}/physical-fee-file?kind=electricity`
           : "",
