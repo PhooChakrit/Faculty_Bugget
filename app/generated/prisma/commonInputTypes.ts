@@ -382,6 +382,13 @@ export type EnumStatusCodeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStatusCodeFilter<$PrismaModel>
 }
 
+export type EnumProjectRevisionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectRevisionType | Prisma.EnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectRevisionTypeFilter<$PrismaModel> | $Enums.ProjectRevisionType
+}
+
 export type EnumBudgetRevisionStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.BudgetRevisionStatus | Prisma.EnumBudgetRevisionStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BudgetRevisionStatus[] | Prisma.ListEnumBudgetRevisionStatusFieldRefInput<$PrismaModel>
@@ -418,6 +425,16 @@ export type EnumBudgetApprovalRouteNullableFilter<$PrismaModel = never> = {
   in?: $Enums.BudgetApprovalRoute[] | Prisma.ListEnumBudgetApprovalRouteFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.BudgetApprovalRoute[] | Prisma.ListEnumBudgetApprovalRouteFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumBudgetApprovalRouteNullableFilter<$PrismaModel> | $Enums.BudgetApprovalRoute | null
+}
+
+export type EnumProjectRevisionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectRevisionType | Prisma.EnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectRevisionTypeWithAggregatesFilter<$PrismaModel> | $Enums.ProjectRevisionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProjectRevisionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProjectRevisionTypeFilter<$PrismaModel>
 }
 
 export type EnumBudgetRevisionStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -909,6 +926,13 @@ export type NestedEnumStatusCodeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStatusCodeFilter<$PrismaModel>
 }
 
+export type NestedEnumProjectRevisionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectRevisionType | Prisma.EnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectRevisionTypeFilter<$PrismaModel> | $Enums.ProjectRevisionType
+}
+
 export type NestedEnumBudgetRevisionStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.BudgetRevisionStatus | Prisma.EnumBudgetRevisionStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BudgetRevisionStatus[] | Prisma.ListEnumBudgetRevisionStatusFieldRefInput<$PrismaModel>
@@ -921,6 +945,16 @@ export type NestedEnumBudgetApprovalRouteNullableFilter<$PrismaModel = never> = 
   in?: $Enums.BudgetApprovalRoute[] | Prisma.ListEnumBudgetApprovalRouteFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.BudgetApprovalRoute[] | Prisma.ListEnumBudgetApprovalRouteFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumBudgetApprovalRouteNullableFilter<$PrismaModel> | $Enums.BudgetApprovalRoute | null
+}
+
+export type NestedEnumProjectRevisionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectRevisionType | Prisma.EnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectRevisionType[] | Prisma.ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectRevisionTypeWithAggregatesFilter<$PrismaModel> | $Enums.ProjectRevisionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProjectRevisionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProjectRevisionTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumBudgetRevisionStatusWithAggregatesFilter<$PrismaModel = never> = {

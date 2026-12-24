@@ -35,7 +35,7 @@ const toDisplayStatus = (statusCode: StatusCode) => {
  * Body: {
  *   toStatus: StatusCode;
  *   userId: string;
- *   actorRole?: "USER" | "ภาควิชาวิทยาศาสตร์" | "งานวิจัย" | "หัวหน้าฝ่ายวิจัย" | "งานแผน" | "งานคลัง" | "กายภาพ";
+ *   actorRole?: "USER" | "ภาควิชาวิทยาศาสตร์" | "งานวิจัย" | "รองคณบดีฝ่ายวิจัย" | "งานแผน" | "งานคลัง" | "กายภาพ";
  *   branchChoice?: string;
  * }
  */
@@ -143,7 +143,7 @@ export async function POST(
     } else if (isDraftSubmit) {
       isAuthorized = actorRole === "USER";
     } else if (isResearchHeadApproval) {
-      isAuthorized = actorRole === "หัวหน้าฝ่ายวิจัย";
+      isAuthorized = actorRole === "รองคณบดีฝ่ายวิจัย";
     } else if (isCloseProject) {
       isAuthorized = actorRole === "USER";
     } else if (isRecallResume) {

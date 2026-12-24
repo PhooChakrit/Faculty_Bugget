@@ -2,13 +2,25 @@ export const actorRoles = [
   "USER",
   "ภาควิชาวิทยาศาสตร์",
   "งานวิจัย",
-  "หัวหน้าฝ่ายวิจัย",
+  "รองคณบดีฝ่ายวิจัย",
   "งานแผน",
   "งานคลัง",
   "กายภาพ",
 ] as const;
 
 export type ActorRole = (typeof actorRoles)[number];
+
+/** บทบาทที่ยื่นเสนอโครงการไม่ได้ — ผู้ถือบทบาทเหล่านี้จะไม่ได้บทบาท USER */
+const NON_SUBMITTING_ROLES: readonly ActorRole[] = [
+  "รองคณบดีฝ่ายวิจัย",
+  "งานแผน",
+  "งานคลัง",
+  "กายภาพ",
+];
+
+export function isNonSubmittingRole(role: ActorRole): boolean {
+  return NON_SUBMITTING_ROLES.includes(role);
+}
 
 export interface MockActor {
   role: ActorRole;
@@ -37,10 +49,10 @@ export const mockActors: MockActor[] = [
     name: "เจ้าหน้าที่งานวิจัย (Mock)",
   },
   {
-    role: "หัวหน้าฝ่ายวิจัย",
+    role: "รองคณบดีฝ่ายวิจัย",
     id: "mock-user-research-head",
     email: "mock.research-head@faculty.local",
-    name: "หัวหน้าฝ่ายวิจัย (Mock)",
+    name: "รองคณบดีฝ่ายวิจัย (Mock)",
   },
   {
     role: "งานแผน",

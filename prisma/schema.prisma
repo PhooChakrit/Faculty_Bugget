@@ -328,8 +328,12 @@ model ProjectStatusActionLog {
   @@index([actorUserId])
 }
 
+/// คำขอแก้ไขโครงการที่กำลังดำเนินการ (ปรับปรุงงบประมาณ หรือขยายระยะเวลา)
 model BudgetRevision {
   id                     String               @id @default(cuid())
+  type                   ProjectRevisionType  @default(BUDGET)
+  originalEndDate        DateTime?
+  proposedEndDate        DateTime?
   projectId              String
   status                 BudgetRevisionStatus @default(BR_DRAFT)
   originalBudgetSnapshot Json
@@ -448,9 +452,15 @@ enum ClosureRole {
   FINANCE
 }
 
+enum ProjectRevisionType {
+  BUDGET
+  EXTENSION
+}
+
 enum BudgetRevisionStatus {
   BR_DRAFT
   BR_SUBMITTED
+  BR_DEPT_APPROVED
   BR_RESEARCH_CHECKED
   BR_WAITING_MEETING
   BR_BOARD_APPROVED

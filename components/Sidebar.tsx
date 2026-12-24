@@ -16,13 +16,16 @@ import {
 export function Sidebar() {
   const pathname = usePathname();
   const me = useMe();
+  // บทบาทที่ยื่นโครงการไม่ได้ (รองคณบดี งานแผน งานคลัง กายภาพ) ไม่เห็นเมนูเพิ่มโครงการ
+  const hideAddProject =
+    !!me?.user && !me.user.dev && me.authRequired && !me.roles.includes("USER");
   const menuItems = [
     { icon: Home, label: "หน้าหลัก", href: "/" },
     { icon: FileText, label: "ข้อมูลโครงการ", href: "/projects" },
     { icon: ClipboardPlus, label: "เพิ่มโครงการ", href: "/add-project" },
     { icon: BarChart3, label: "สรุปโครงการ", href: "/overviews" },
     { icon: Wallet, label: "Dashboard รายจ่าย", href: "/expense-dashboard" },
-  ];
+  ].filter((item) => !(hideAddProject && item.href === "/add-project"));
 
   return (
     <aside className="w-64 min-h-screen bg-slate-900 text-white flex flex-col">

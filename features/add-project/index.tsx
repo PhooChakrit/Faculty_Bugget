@@ -123,7 +123,11 @@ function AddProjectContent() {
 
   // เจ้าของโครงการที่โหลดมา (null = โครงการใหม่) — ใช้กันคนอื่นเปิดฟอร์มแก้ไขจากลิงก์
   const [owners, setOwners] = useState<ProjectOwners | null>(null);
-  const { canManage, loading: loadingActor } = useCurrentActor();
+  const {
+    canManage,
+    canSubmitProject,
+    loading: loadingActor,
+  } = useCurrentActor();
 
   const lastSyncedRef = useRef<Record<string, unknown> | null>(null);
   const leaderIdRef = useRef(DEFAULT_LEADER_ID);
@@ -343,7 +347,11 @@ function AddProjectContent() {
   const noPermission = owners !== null && !loadingActor && !canManage(owners);
   const blockedMessage =
     loadError ??
-    (noPermission ? "แก้ไขได้เฉพาะหัวหน้าโครงการหรืองานวิจัยเท่านั้น" : null);
+    (noPermission
+      ? "แก้ไขได้เฉพาะหัวหน้าโครงการหรืองานวิจัยเท่านั้น"
+      : !projectId && !loadingActor && !canSubmitProject
+        ? "บทบาทของคุณไม่สามารถยื่นเสนอโครงการได้"
+        : null);
 
   if (blockedMessage) {
     return (

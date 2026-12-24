@@ -22,7 +22,7 @@ type LoggedInUser = { id: string; email: string; name: string | null };
 const MANAGER_ROLE = "งานวิจัย";
 
 export default function RoleSettingsPage() {
-  const { role, setRole, currentActor, actors, me, loading } =
+  const { role, setRole, currentActor, actors, me, loading, canSwitchRole } =
     useCurrentActor(MANAGER_ROLE);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [assignableRoles, setAssignableRoles] = useState<string[]>([]);
@@ -114,18 +114,20 @@ export default function RoleSettingsPage() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as typeof role)}
-                className="h-9 rounded border border-slate-200 bg-white px-3 text-sm"
-                title="บทบาท"
-              >
-                {actors.map((actor) => (
-                  <option key={actor.id} value={actor.role}>
-                    {actor.role}
-                  </option>
-                ))}
-              </select>
+              {canSwitchRole && (
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as typeof role)}
+                  className="h-9 rounded border border-slate-200 bg-white px-3 text-sm"
+                  title="บทบาท"
+                >
+                  {actors.map((actor) => (
+                    <option key={actor.id} value={actor.role}>
+                      {actor.role}
+                    </option>
+                  ))}
+                </select>
+              )}
               <SessionBadge me={me} />
             </div>
           </div>

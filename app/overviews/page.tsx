@@ -29,6 +29,12 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { type ActorRole } from "@/lib/mock-actors";
+import {
+  REVISION_STATUS_LABELS,
+  REVISION_TYPE_LABELS,
+  type RevisionStatus,
+  type RevisionType,
+} from "@/lib/project-revision";
 import { useCurrentActor } from "@/lib/use-current-actor";
 import { SessionBadge } from "@/components/SessionBadge";
 
@@ -173,7 +179,8 @@ interface EnhancedProjectData extends ProjectData {
   };
   _activeBudgetRevision?: {
     id: string;
-    status: BudgetRevisionStatus;
+    type: RevisionType;
+    status: RevisionStatus;
     reason: string;
     closeAfterApproval: boolean;
     meetingNo?: string | null;
@@ -196,17 +203,6 @@ interface EnhancedProjectData extends ProjectData {
 }
 
 type UserRole = ActorRole;
-
-type BudgetRevisionStatus =
-  | "BR_DRAFT"
-  | "BR_SUBMITTED"
-  | "BR_RESEARCH_CHECKED"
-  | "BR_WAITING_MEETING"
-  | "BR_BOARD_APPROVED"
-  | "BR_DEAN_APPROVED"
-  | "BR_APPLIED"
-  | "BR_REJECTED"
-  | "BR_CANCELLED";
 
 // --- Permissions Configuration ---
 const ROLE_PERMISSIONS: Record<string, UserRole[]> = {
@@ -386,7 +382,7 @@ const STATUS_FILTER_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: "WAITING_MEETING", label: "รอมติที่ประชุม" },
   { value: "WAITING_UNIT_DATA", label: "ผ่านมติ รอข้อมูลประกอบ" },
   { value: "ACTIVE", label: "อนุมัติให้ดำเนินโครงการ" },
-  { value: "BUDGET_REVISION", label: "คำขอแก้ไขงบประมาณ" },
+  { value: "BUDGET_REVISION", label: "คำขอปรับงบ/ขยายเวลา" },
   { value: "CLOSED", label: "ปิดโครงการ" },
 ];
 
@@ -394,7 +390,7 @@ const MY_WORK_FILTER_OPTIONS: Array<{ value: MyWorkFilter; label: string }> = [
   { value: "all", label: "ทุกงาน" },
   { value: "needsMe", label: "รอดำเนินการโดยฉัน" },
   { value: "editableByMe", label: "ข้อมูลที่แก้ไขได้" },
-  { value: "budgetRevision", label: "แก้ไขงบประมาณ" },
+  { value: "budgetRevision", label: "คำขอปรับงบ/ขยายเวลา" },
 ];
 
 const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
@@ -409,7 +405,7 @@ const ROLE_DISPLAY_LABELS: Record<UserRole, string> = {
   USER: "เจ้าของโครงการ",
   ภาควิชาวิทยาศาสตร์: "หัวหน้าภาควิชา",
   งานวิจัย: "ฝ่ายวิจัย",
-  หัวหน้าฝ่ายวิจัย: "หัวหน้าฝ่ายวิจัย",
+  รองคณบดีฝ่ายวิจัย: "รองคณบดีฝ่ายวิจัย",
   งานแผน: "งานแผน",
   งานคลัง: "งานคลัง",
   กายภาพ: "งานกายภาพ",
@@ -426,19 +422,6 @@ const formatMoneyDisplay = (value: unknown) => {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-};
-
-const BUDGET_REVISION_STATUS_LABELS: Record<BudgetRevisionStatus, string> = {
-  BR_DRAFT: "แบบร่างคำขอแก้ไขงบประมาณ",
-  BR_SUBMITTED: "ยื่นคำขอแก้ไขงบประมาณแล้ว รอฝ่ายวิจัยตรวจสอบ",
-  BR_RESEARCH_CHECKED:
-    "ฝ่ายวิจัยตรวจสอบคำขอแล้ว รอหัวหน้าฝ่ายวิจัยอนุมัติเสนอเข้าที่ประชุม",
-  BR_WAITING_MEETING: "รอมติแก้ไขงบประมาณ",
-  BR_BOARD_APPROVED: "เสนอมติคณะกรรมการบริหารคณะวิทยาศาสตร์ให้แก้งบตามเกณฑ์",
-  BR_DEAN_APPROVED: "เสนอคณบดี",
-  BR_APPLIED: "บันทึกงบประมาณที่อนุมัติแล้ว",
-  BR_REJECTED: "ไม่อนุมัติคำขอแก้ไขงบประมาณ",
-  BR_CANCELLED: "ยกเลิกคำขอแก้ไขงบประมาณ",
 };
 
 const STATUS_ORDER: Record<string, number> = {
@@ -511,7 +494,7 @@ const canRoleEditProject = (project: EnhancedProjectData, role: UserRole) => {
   if (role === "งานวิจัย") {
     return ["1", "2", "3", "4", "5", "6", "7", "RECALL"].includes(statusKey);
   }
-  if (role === "หัวหน้าฝ่ายวิจัย") return statusKey === "2";
+  if (role === "รองคณบดีฝ่ายวิจัย") return statusKey === "2";
   if (role === "USER") return ["DRAFT", "RECALL", "6", "7"].includes(statusKey);
   return statusKey === "0";
 };
@@ -1214,7 +1197,7 @@ export default function ProjectTrackingPage() {
     userRole,
   ]);
 
-  const canBulkApproveState2 = userRole === "หัวหน้าฝ่ายวิจัย";
+  const canBulkApproveState2 = userRole === "รองคณบดีฝ่ายวิจัย";
   const selectableProjectIds = useMemo(
     () =>
       canBulkApproveState2
@@ -1538,8 +1521,8 @@ export default function ProjectTrackingPage() {
             {budgetRevision && (
               <div className="mt-2 space-y-1 rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
                 <div className="font-medium">
-                  คำขอแก้ไขงบประมาณ:{" "}
-                  {BUDGET_REVISION_STATUS_LABELS[budgetRevision.status]}
+                  คำขอ{REVISION_TYPE_LABELS[budgetRevision.type]}:{" "}
+                  {REVISION_STATUS_LABELS[budgetRevision.status]}
                 </div>
                 <div className="line-clamp-2">{budgetRevision.reason}</div>
               </div>

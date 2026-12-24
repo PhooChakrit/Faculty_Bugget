@@ -100,7 +100,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     if (body && typeof body === "object" && body.draft === true) {
-      const { leaderId: claimedLeaderId } = createDraftProjectSchema.parse(body);
+      const { leaderId: claimedLeaderId } =
+        createDraftProjectSchema.parse(body);
       // login จริง → เจ้าของโครงการคือคนที่ login อยู่เสมอ
       const leaderId = await resolveProjectOwnerId(claimedLeaderId);
       const startDate = new Date();

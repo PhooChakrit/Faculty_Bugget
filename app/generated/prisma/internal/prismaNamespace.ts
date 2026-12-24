@@ -2426,6 +2426,9 @@ export type ProjectStatusActionLogScalarFieldEnum = (typeof ProjectStatusActionL
 
 export const BudgetRevisionScalarFieldEnum = {
   id: 'id',
+  type: 'type',
+  originalEndDate: 'originalEndDate',
+  proposedEndDate: 'proposedEndDate',
   projectId: 'projectId',
   status: 'status',
   originalBudgetSnapshot: 'originalBudgetSnapshot',
@@ -2769,6 +2772,20 @@ export type EnumStatusCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'StatusCode[]'
  */
 export type ListEnumStatusCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusCode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ProjectRevisionType'
+ */
+export type EnumProjectRevisionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectRevisionType'>
+    
+
+
+/**
+ * Reference to a field of type 'ProjectRevisionType[]'
+ */
+export type ListEnumProjectRevisionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectRevisionType[]'>
     
 
 

@@ -8,6 +8,7 @@ export type RecipientRole =
   | "PROJECT_OWNER"
   | "DEPT_HEAD"
   | "RESEARCH"
+  | "RESEARCH_SECOND_REVIEWER"
   | "RESEARCH_HEAD"
   | "PLANNING"
   | "FINANCE"
@@ -17,13 +18,22 @@ export type RecipientRole =
 export type NotificationEvent =
   | "AWAIT_DEPT_HEAD" // เข้า STATUS_0 → หัวหน้าภาค
   | "AWAIT_RESEARCH_REVIEW" // เข้า STATUS_1 → งานวิจัย
-  | "AWAIT_RESEARCH_HEAD" // เข้า STATUS_2 → หัวหน้าฝ่ายวิจัย
+  | "AWAIT_SECOND_REVIEW" // ติดธงตรวจแล้ว (1.5) → ผู้ตรวจคนถัดไปของงานวิจัย
+  | "AWAIT_RESEARCH_HEAD" // เข้า STATUS_2 → รองคณบดีฝ่ายวิจัย
   | "REQUEST_VENDOR_COSTCENTER" // เข้า STATUS_4/5 → งานคลัง + งานแผน
   | "REQUEST_DEAN_DOC" // เข้า STATUS_5 → งานวิจัย (แนบเอกสารอนุมัติคณบดี)
   | "READY_TO_RELEASE" // ข้อมูลประกอบครบ → งานวิจัย (กดอนุมัติดำเนินการ)
   | "AWAIT_REPORT_UPLOAD" // เข้า STATUS_6/7 (อนุมัติแล้ว) → เจ้าของโครงการ (อัปโหลดรายงาน)
   | "PROJECT_OPENED" // เปิดโครงการ (เข้า 6/7) → งานวิจัย/งานคลัง/งานแผน/งานกายภาพ
-  | "PROJECT_CLOSED"; // ปิดโครงการ (เข้า 8) → งานวิจัย/งานคลัง/งานแผน/งานกายภาพ
+  | "PROJECT_CLOSED" // ปิดโครงการ (เข้า 8) → งานวิจัย/งานคลัง/งานแผน/งานกายภาพ
+  // คำขอปรับปรุงงบประมาณ / ขยายระยะเวลา (lib/project-revision.ts)
+  | "REVISION_AWAIT_DEPT_HEAD"
+  | "REVISION_AWAIT_RESEARCH"
+  | "REVISION_AWAIT_RESEARCH_HEAD"
+  | "REVISION_AWAIT_MEETING"
+  | "REVISION_RETURNED"
+  | "REVISION_APPROVED"
+  | "REVISION_REJECTED";
 
 export interface EmailTemplateContext {
   projectRef: string;
@@ -31,6 +41,18 @@ export interface EmailTemplateContext {
   /** label ของผู้รับ ใช้ขึ้นต้นอีเมล เช่น "งานคลัง" */
   recipientLabel: string;
   projectUrl?: string | null;
+  /** ประเภทคำขอ เช่น "ขยายระยะเวลาโครงการ" */
+  detail?: string;
+  /** ข้อความจากผู้พิจารณา (ผู้ใช้พิมพ์เอง — ต้อง escape ก่อนใส่ HTML) */
+  note?: string;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 export interface RenderedEmail {
@@ -44,6 +66,7 @@ const FACULTY_NAME = "คณะวิทยาศาสตร์";
 const EVENT_RECIPIENTS: Record<NotificationEvent, RecipientRole[]> = {
   AWAIT_DEPT_HEAD: ["DEPT_HEAD"],
   AWAIT_RESEARCH_REVIEW: ["RESEARCH"],
+  AWAIT_SECOND_REVIEW: ["RESEARCH_SECOND_REVIEWER"],
   AWAIT_RESEARCH_HEAD: ["RESEARCH_HEAD"],
   REQUEST_VENDOR_COSTCENTER: ["FINANCE", "PLANNING"],
   REQUEST_DEAN_DOC: ["RESEARCH"],
@@ -51,6 +74,13 @@ const EVENT_RECIPIENTS: Record<NotificationEvent, RecipientRole[]> = {
   AWAIT_REPORT_UPLOAD: ["PROJECT_OWNER"],
   PROJECT_OPENED: ["RESEARCH", "FINANCE", "PLANNING", "PHYSICAL"],
   PROJECT_CLOSED: ["RESEARCH", "FINANCE", "PLANNING", "PHYSICAL"],
+  REVISION_AWAIT_DEPT_HEAD: ["DEPT_HEAD"],
+  REVISION_AWAIT_RESEARCH: ["RESEARCH"],
+  REVISION_AWAIT_RESEARCH_HEAD: ["RESEARCH_HEAD"],
+  REVISION_AWAIT_MEETING: ["RESEARCH"],
+  REVISION_RETURNED: ["PROJECT_OWNER"],
+  REVISION_APPROVED: ["PROJECT_OWNER"],
+  REVISION_REJECTED: ["PROJECT_OWNER"],
 };
 
 export function eventRecipients(event: NotificationEvent): RecipientRole[] {
@@ -67,7 +97,80 @@ type EventTemplate = {
   cta: string;
 };
 
+/** อีเมลของคำขอแก้ไขโครงการ — ต่างกันแค่หัวเรื่อง ข้อความ และปุ่ม */
+function revisionTemplate(
+  accentColor: string,
+  subject: string,
+  heading: string,
+  body: string,
+  cta: string,
+): EventTemplate {
+  return {
+    accentColor,
+    subject: (c) => `${subject}: ${c.detail} โครงการ ${c.projectRef}`,
+    heading,
+    body: `<p style="margin:0">${body}</p>`,
+    cta,
+  };
+}
+
 const EVENT_TEMPLATES: Record<NotificationEvent, EventTemplate> = {
+  REVISION_AWAIT_DEPT_HEAD: revisionTemplate(
+    "#d97706",
+    "รออนุมัติคำขอ",
+    "มีคำขอแก้ไขโครงการรอหัวหน้าภาควิชาพิจารณา",
+    "เจ้าของโครงการที่กำลังดำเนินการยื่นคำขอแก้ไข กรุณาเข้าระบบเพื่อพิจารณา",
+    "พิจารณาคำขอ",
+  ),
+  REVISION_AWAIT_RESEARCH: revisionTemplate(
+    "#ca8a04",
+    "รอตรวจสอบคำขอ",
+    "มีคำขอแก้ไขโครงการรอฝ่ายวิจัยตรวจสอบ",
+    "หัวหน้าภาควิชาอนุมัติคำขอแก้ไขโครงการแล้ว กรุณาเข้าระบบเพื่อตรวจสอบ",
+    "ตรวจสอบคำขอ",
+  ),
+  REVISION_AWAIT_RESEARCH_HEAD: revisionTemplate(
+    "#2563eb",
+    "รอพิจารณาคำขอ",
+    "มีคำขอแก้ไขโครงการรอรองคณบดีฝ่ายวิจัยพิจารณา",
+    "ฝ่ายวิจัยตรวจสอบคำขอแก้ไขโครงการแล้ว กรุณาเข้าระบบเพื่อพิจารณาเสนอที่ประชุม",
+    "พิจารณาคำขอ",
+  ),
+  REVISION_AWAIT_MEETING: revisionTemplate(
+    "#4f46e5",
+    "รอบันทึกมติคำขอ",
+    "มีคำขอแก้ไขโครงการรอนำเข้าที่ประชุม",
+    "รองคณบดีฝ่ายวิจัยอนุมัติให้เสนอที่ประชุมแล้ว กรุณานำเข้าวาระและบันทึกมติในระบบ",
+    "บันทึกมติ",
+  ),
+  REVISION_RETURNED: revisionTemplate(
+    "#d97706",
+    "ส่งกลับแก้ไขคำขอ",
+    "คำขอแก้ไขโครงการถูกส่งกลับให้แก้ไข",
+    "กรุณาเข้าระบบเพื่อแก้ไขคำขอและยื่นใหม่",
+    "แก้ไขคำขอ",
+  ),
+  REVISION_APPROVED: revisionTemplate(
+    "#16a34a",
+    "อนุมัติคำขอแล้ว",
+    "คำขอแก้ไขโครงการได้รับอนุมัติแล้ว",
+    "ที่ประชุมอนุมัติคำขอแล้ว และระบบปรับข้อมูลโครงการตามที่ขอเรียบร้อย",
+    "เปิดดูโครงการ",
+  ),
+  REVISION_REJECTED: revisionTemplate(
+    "#dc2626",
+    "ไม่อนุมัติคำขอ",
+    "คำขอแก้ไขโครงการไม่ได้รับอนุมัติ",
+    "ข้อมูลโครงการยังเป็นค่าเดิม",
+    "เปิดดูโครงการ",
+  ),
+  AWAIT_SECOND_REVIEW: {
+    accentColor: "#ca8a04",
+    heading: "มีโครงการรอผู้ตรวจสอบคนถัดไปของฝ่ายวิจัย",
+    subject: (c) => `รอตรวจสอบขั้นที่ 2: โครงการ ${c.projectRef} (ฝ่ายวิจัย)`,
+    body: `<p style="margin:0">ผู้ตรวจสอบคนแรกของ <strong>ฝ่ายวิจัย</strong> ตรวจข้อมูลโครงการแล้ว (สถานะ 1.5) กรุณาตรวจสอบต่อและเสนอรองคณบดีฝ่ายวิจัย</p>`,
+    cta: "ตรวจสอบต่อ",
+  },
   AWAIT_DEPT_HEAD: {
     accentColor: "#d97706",
     heading: "มีโครงการรอการอนุมัติจากหัวหน้าภาควิชา",
@@ -84,9 +187,9 @@ const EVENT_TEMPLATES: Record<NotificationEvent, EventTemplate> = {
   },
   AWAIT_RESEARCH_HEAD: {
     accentColor: "#2563eb",
-    heading: "มีโครงการรอหัวหน้าฝ่ายวิจัยพิจารณา",
-    subject: (c) => `รอพิจารณา: โครงการ ${c.projectRef} (เสนอกรรมการบริหาร)`,
-    body: `<p style="margin:0">โครงการผ่านการตรวจสอบจากฝ่ายวิจัยแล้ว รอให้ <strong>หัวหน้าฝ่ายวิจัย</strong> พิจารณาเพื่อเสนอต่อคณะกรรมการบริหาร${FACULTY_NAME}</p>`,
+    heading: "มีโครงการรอรองคณบดีฝ่ายวิจัยพิจารณา",
+    subject: (c) => `รอพิจารณา: โครงการ ${c.projectRef} (รองคณบดีฝ่ายวิจัย)`,
+    body: `<p style="margin:0">โครงการผ่านการตรวจสอบจากฝ่ายวิจัยแล้ว รอให้ <strong>รองคณบดีฝ่ายวิจัย</strong> พิจารณาเพื่อเสนอต่อคณะกรรมการบริหาร${FACULTY_NAME}</p>`,
     cta: "พิจารณาเสนอกรรมการ",
   },
   REQUEST_VENDOR_COSTCENTER: {
@@ -139,6 +242,15 @@ const EVENT_TEMPLATES: Record<NotificationEvent, EventTemplate> = {
   },
 };
 
+function detailRow(label: string, value: string | undefined): string {
+  if (!value) return "";
+  return `
+                  <tr>
+                    <td style="padding:0 16px 12px;color:#64748b">${label}</td>
+                    <td style="padding:0 16px 12px;font-weight:600;white-space:pre-line">${escapeHtml(value)}</td>
+                  </tr>`;
+}
+
 function renderLayout(
   template: EventTemplate,
   ctx: EmailTemplateContext,
@@ -178,7 +290,7 @@ function renderLayout(
                   <tr>
                     <td style="padding:0 16px 12px;color:#64748b">ชื่อโครงการ</td>
                     <td style="padding:0 16px 12px;font-weight:600">${projectName}</td>
-                  </tr>
+                  </tr>${detailRow("ประเภทคำขอ", ctx.detail)}${detailRow("หมายเหตุ", ctx.note)}
                 </table>
               </td>
             </tr>

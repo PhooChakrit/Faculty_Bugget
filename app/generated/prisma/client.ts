@@ -116,7 +116,7 @@ export type ProjectStatusRecord = Prisma.ProjectStatusRecordModel
 export type ProjectStatusActionLog = Prisma.ProjectStatusActionLogModel
 /**
  * Model BudgetRevision
- * 
+ * คำขอแก้ไขโครงการที่กำลังดำเนินการ (ปรับปรุงงบประมาณ หรือขยายระยะเวลา)
  */
 export type BudgetRevision = Prisma.BudgetRevisionModel
 /**

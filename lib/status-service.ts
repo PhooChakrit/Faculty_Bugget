@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { after } from "next/server";
 import { prisma } from "./prisma";
 import type {
   ClosureRole,
@@ -8,6 +9,7 @@ import type {
 } from "../app/generated/prisma/client";
 import { allowedTransitions, statusLabels } from "./status-constants";
 import { generateProjectId } from "./generate-project-id";
+import { CLOSED_REVISION_STATUSES } from "./project-revision";
 import { mockActorByRole } from "./mock-actors";
 import { allowMockDepartmentHead, isAuthRequired } from "./session-token";
 import {
@@ -71,10 +73,50 @@ function getMailTransporter(): Transporter | null {
       port: Number(process.env.SMTP_PORT ?? 587),
       secure: process.env.SMTP_SECURE === "true", // true = port 465, false = 587 (STARTTLS)
       auth: { user, pass },
+      // เปิดการเชื่อมต่อค้างไว้ใช้ซ้ำ — ไม่ต้องต่อ + TLS + login ใหม่ทุกฉบับ (~3 วิ/ฉบับกับ Gmail)
+      pool: true,
+      maxConnections: 3,
+      // ต่อ SMTP ไม่ติด → ล้มภายในไม่กี่วิ (บันทึก FAILED) แทนการค้างรอเป็นนาที
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 30_000,
     });
   }
 
   return mailTransporter;
+}
+
+/**
+ * ส่งอีเมลหลังตอบ response แล้ว — ผู้ใช้ไม่ต้องรอ SMTP ตอนกดปุ่ม
+ * นอก request (เช่นสคริปต์) after() ใช้ไม่ได้ → รันเลยแบบไม่รอ
+ */
+function runAfterResponse(label: string, task: () => Promise<void>): void {
+  const run = () =>
+    task().catch((error) => {
+      console.error(`[email] ${label} failed:`, error);
+    });
+  try {
+    after(run);
+  } catch {
+    void run();
+  }
+}
+
+type EventOptions = {
+  /** กันส่งซ้ำนับจากเวลานี้ (ค่าเริ่มต้น: เวลาที่เข้าสถานะปัจจุบัน) */
+  dedupeSince?: Date;
+  /** คนที่เพิ่งกด action — ไม่ต้องแจ้งตัวเอง */
+  excludeEmail?: string;
+  detail?: string;
+  note?: string;
+};
+
+/** ผู้ตรวจคนที่ 2 ของงานวิจัย (คั่นหลายคนด้วย ,) — ว่าง = งานวิจัยคนอื่นทุกคน */
+function secondReviewerEmails(): string[] {
+  return (process.env.RESEARCH_SECOND_REVIEWER_EMAIL ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 export class StatusTransitionService {
@@ -256,6 +298,20 @@ export class StatusTransitionService {
         return {
           isValid: false,
           reason: "ต้องแนบไฟล์รายงานผลการดำเนินโครงการก่อนปิดโครงการ",
+        };
+      }
+      const activeRevision = await prisma.budgetRevision.findFirst({
+        where: {
+          projectId,
+          status: { notIn: [...CLOSED_REVISION_STATUSES] },
+        },
+        select: { id: true },
+      });
+      if (activeRevision) {
+        return {
+          isValid: false,
+          reason:
+            "มีคำขอแก้ไขโครงการที่ยังพิจารณาไม่เสร็จ ต้องรอผลหรือยกเลิกคำขอก่อนปิดโครงการ",
         };
       }
       // ไม่ต้องรอการยืนยันจาก 3 ฝ่ายแล้ว — เจ้าของอัปโหลดรายงานเสร็จปิดได้เลย
@@ -587,8 +643,28 @@ export class StatusTransitionService {
   // DepartmentHeadAssignment ของโครงการนั้นจริง
   // ────────────────────────────────────────────────────────────
 
-  /** แจ้งเตือนเมื่อโครงการ "เข้า" สถานะใหม่ (เรียกหลัง transition) */
+  /** แจ้งเตือนเมื่อโครงการ "เข้า" สถานะใหม่ (เรียกหลัง transition) — ส่งเบื้องหลัง */
   async notifyOnStatusEntered(
+    projectId: string,
+    toStatus: StatusCode,
+  ): Promise<void> {
+    runAfterResponse(`status ${toStatus} of ${projectId}`, () =>
+      this.sendStatusEnteredEmails(projectId, toStatus),
+    );
+  }
+
+  /** แจ้งเตือนเหตุการณ์ที่ไม่ได้เกิดจากการเปลี่ยนสถานะโครงการ — ส่งเบื้องหลัง */
+  async notifyEvent(
+    projectId: string,
+    event: NotificationEvent,
+    options: EventOptions = {},
+  ): Promise<void> {
+    runAfterResponse(`${event} of ${projectId}`, () =>
+      this.sendEvent(projectId, event, options),
+    );
+  }
+
+  private async sendStatusEnteredEmails(
     projectId: string,
     toStatus: StatusCode,
   ): Promise<void> {
@@ -631,6 +707,12 @@ export class StatusTransitionService {
    * - STATUS_5: ครบ vendor + costCenter + เอกสารคณบดี(docLink) → แจ้งงานวิจัย
    */
   async notifyOnDataProgress(projectId: string): Promise<void> {
+    runAfterResponse(`data progress of ${projectId}`, () =>
+      this.sendDataProgressEmails(projectId),
+    );
+  }
+
+  private async sendDataProgressEmails(projectId: string): Promise<void> {
     const project = await prisma.project.findUnique({
       where: { id: projectId },
       select: {
@@ -670,7 +752,8 @@ export class StatusTransitionService {
     PROJECT_OWNER: "เจ้าของโครงการ",
     DEPT_HEAD: "หัวหน้าภาควิชา",
     RESEARCH: "เจ้าหน้าที่งานวิจัย",
-    RESEARCH_HEAD: "หัวหน้าฝ่ายวิจัย",
+    RESEARCH_SECOND_REVIEWER: "ผู้ตรวจสอบของฝ่ายวิจัย",
+    RESEARCH_HEAD: "รองคณบดีฝ่ายวิจัย",
     PLANNING: "งานแผน",
     FINANCE: "งานคลัง",
     PHYSICAL: "งานกายภาพ",
@@ -682,7 +765,8 @@ export class StatusTransitionService {
   > = {
     DEPT_HEAD: "ภาควิชาวิทยาศาสตร์",
     RESEARCH: "งานวิจัย",
-    RESEARCH_HEAD: "หัวหน้าฝ่ายวิจัย",
+    RESEARCH_SECOND_REVIEWER: "งานวิจัย",
+    RESEARCH_HEAD: "รองคณบดีฝ่ายวิจัย",
     PLANNING: "งานแผน",
     FINANCE: "งานคลัง",
     PHYSICAL: "กายภาพ",
@@ -701,6 +785,7 @@ export class StatusTransitionService {
       leader: { email: string | null; name: string | null } | null;
     },
     role: RecipientRole,
+    excludeEmail?: string,
   ): Promise<{ email: string; label: string }[]> {
     const label = StatusTransitionService.RECIPIENT_LABELS[role];
     const emails = new Set<string>();
@@ -716,6 +801,11 @@ export class StatusTransitionService {
         });
         if (head?.email) emails.add(head.email);
       }
+    } else if (
+      role === "RESEARCH_SECOND_REVIEWER" &&
+      secondReviewerEmails().some((email) => email !== excludeEmail)
+    ) {
+      for (const email of secondReviewerEmails()) emails.add(email);
     } else {
       const actorRole = StatusTransitionService.ACTOR_ROLE[role];
       if (actorRole) {
@@ -726,6 +816,8 @@ export class StatusTransitionService {
         for (const h of holders) if (h.user.email) emails.add(h.user.email);
       }
     }
+
+    if (excludeEmail) emails.delete(excludeEmail);
 
     // โหมดเดิม (ยังไม่บังคับ login) — ใช้อีเมล mock แบบก่อนมีระบบบทบาท
     if (emails.size === 0 && !isAuthRequired()) {
@@ -740,6 +832,7 @@ export class StatusTransitionService {
   private async sendEvent(
     projectId: string,
     event: NotificationEvent,
+    options: EventOptions = {},
   ): Promise<void> {
     const project = await prisma.project.findUnique({
       where: { id: projectId },
@@ -757,15 +850,35 @@ export class StatusTransitionService {
     const baseUrl = process.env.APP_BASE_URL?.replace(/\/+$/, "");
     const projectUrl = baseUrl ? `${baseUrl}/projects/${project.id}` : null;
     // กันส่งซ้ำเฉพาะภายในช่วงสถานะปัจจุบัน (re-entry สถานะเดิมจะส่งใหม่ได้)
-    const dedupeSince = project.currentStatus?.enteredAt ?? new Date(0);
+    const dedupeSince =
+      options.dedupeSince ?? project.currentStatus?.enteredAt ?? new Date(0);
+
+    // รวมผู้รับทุก role ก่อน — คนที่มีหลายบทบาทได้ฉบับเดียว (ส่งพร้อมกันจะได้ไม่ซ้ำ)
+    const recipients = new Map<
+      string,
+      { email: string; label: string; role: RecipientRole }
+    >();
     for (const role of eventRecipients(event)) {
-      const recipients = await this.resolveRecipients(projectId, project, role);
-      for (const recipient of recipients) {
+      for (const r of await this.resolveRecipients(
+        projectId,
+        project,
+        role,
+        options.excludeEmail,
+      )) {
+        if (!recipients.has(r.email)) recipients.set(r.email, { ...r, role });
+      }
+    }
+
+    // ส่งพร้อมกัน (pool จำกัดไว้ที่ 3 การเชื่อมต่อ)
+    await Promise.all(
+      [...recipients.values()].map(async (recipient) => {
         const rendered = renderEventEmail(event, {
           projectRef,
           projectName: project.projectNameThai,
           recipientLabel: recipient.label,
           projectUrl,
+          detail: options.detail,
+          note: options.note,
         });
 
         const exists = await prisma.approvalEmailLog.findFirst({
@@ -777,13 +890,13 @@ export class StatusTransitionService {
             createdAt: { gte: dedupeSince },
           },
         });
-        if (exists) continue;
+        if (exists) return;
 
         const log = await prisma.approvalEmailLog.create({
           data: {
             projectId,
             recipient: recipient.email,
-            recipientRole: role,
+            recipientRole: recipient.role,
             subject: rendered.subject,
             status: "PENDING",
           },
@@ -795,8 +908,8 @@ export class StatusTransitionService {
           rendered.subject,
           rendered.html,
         );
-      }
-    }
+      }),
+    );
   }
 
   private async dispatchEmail(

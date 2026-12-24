@@ -19,10 +19,15 @@ import {
 import { Collaborator, FormData, Notes, Manager } from "../add-project/types";
 import { formatStatusDisplay } from "@/lib/status-constants";
 import { type ActorRole } from "@/lib/mock-actors";
+import { isActiveRevision } from "@/lib/project-revision";
 import { useCurrentActor } from "@/lib/use-current-actor";
 import { SessionBadge } from "@/components/SessionBadge";
 
 // Import Sections
+import {
+  ProjectRevisionCard,
+  type ProjectRevision,
+} from "./components/ProjectRevisionCard";
 import { ReceiptInfoSection } from "./components/sections/ReceiptInfoSection";
 import { BasicInfoSection } from "./components/sections/BasicInfoSection";
 import { ClassificationsSection } from "./components/sections/ClassificationsSection";
@@ -90,12 +95,7 @@ type ProjectRecord = {
     decisionStatusCode?: string | null;
   }>;
   roleCompletions?: Array<{ role: string; isComplete: boolean }>;
-  budgetRevisions?: Array<{
-    id: string;
-    status: string;
-    reason: string;
-    closeAfterApproval: boolean;
-  }>;
+  budgetRevisions?: ProjectRevision[];
   [key: string]: unknown;
 };
 
@@ -298,7 +298,9 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
   const isInternalReviewChecked = Boolean(
     projectData?.currentStatus?.notes?.includes("INTERNAL_REVIEW_CHECKED"),
   );
-  const activeBudgetRevision = projectData?.budgetRevisions?.[0] ?? null;
+  const hasActiveRevision = Boolean(
+    projectData?.budgetRevisions?.some((r) => isActiveRevision(r.status)),
+  );
   const canReleaseBoard = Boolean(
     projectData?.vendorCode &&
     (projectData?.costCenter || projectData?.costCenterFileName),
@@ -361,9 +363,6 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
   }, [canShowMeetingSection, projectData?.meetings, statusCode]);
   const canShowCompletionSection =
     statusCode === "STATUS_6" || statusCode === "STATUS_7";
-  const canShowBudgetRevisionSection =
-    Boolean(activeBudgetRevision) &&
-    (statusCode === "STATUS_6" || statusCode === "STATUS_7");
   const workflowActions = useMemo(() => {
     const actions: Array<{
       action: WorkflowAction;
@@ -409,12 +408,12 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
       actions.push({
         action: "APPROVE_TO_BOARD",
         label: "อนุมัติเสนอคณะกรรมการฯ",
-        role: "หัวหน้าฝ่ายวิจัย",
+        role: "รองคณบดีฝ่ายวิจัย",
       });
       actions.push({
         action: "RETURN_FOR_REVISION",
         label: "ส่งกลับแก้ไข",
-        role: "หัวหน้าฝ่ายวิจัย",
+        role: "รองคณบดีฝ่ายวิจัย",
         variant: "outline",
       });
     } else if (statusCode === "STATUS_4") {
@@ -438,8 +437,10 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
         action: "CLOSE_PROJECT",
         label: "ปิดโครงการ",
         role: "USER",
-        disabled: !canCloseProject,
-        reason: "ต้องอัปโหลดไฟล์รายงานผลการดำเนินโครงการก่อนปิดโครงการ",
+        disabled: !canCloseProject || hasActiveRevision,
+        reason: hasActiveRevision
+          ? "ต้องรอผลคำขอแก้ไขโครงการก่อนปิดโครงการ"
+          : "ต้องอัปโหลดไฟล์รายงานผลการดำเนินโครงการก่อนปิดโครงการ",
       });
     }
     return actions;
@@ -447,6 +448,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     canCloseProject,
     canReleaseBoard,
     canReleaseDean,
+    hasActiveRevision,
     isInternalReviewChecked,
     statusCode,
   ]);
@@ -821,12 +823,12 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                   </div>
                 )}
 
-                {canShowBudgetRevisionSection && activeBudgetRevision && (
-                  <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                    คำขอแก้ไขงบประมาณ: {activeBudgetRevision.status} -{" "}
-                    {activeBudgetRevision.reason}
-                  </div>
-                )}
+                <ProjectRevisionCard
+                  project={projectData}
+                  userRole={userRole}
+                  actorUserId={currentActor.id}
+                  isOwner={ownsProject(projectData)}
+                />
 
                 {canShowMeetingSection && (
                   <div>
