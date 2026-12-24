@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +66,8 @@ type Props = {
   userRole: ActorRole;
   actorUserId: string;
   isOwner: boolean;
+  /** เปิดฟอร์มหรือกล่องยืนยันอยู่ — หน้าหลักจะไม่โหลดข้อมูลใหม่ทับ */
+  onEditingChange?: (editing: boolean) => void;
 };
 
 const formatDate = (value: string | null | undefined) =>
@@ -557,9 +559,13 @@ export function ProjectRevisionCard({
   userRole,
   actorUserId,
   isOwner,
+  onEditingChange,
 }: Props) {
   const [formOpen, setFormOpen] = useState(false);
   const [action, setAction] = useState<RevisionAction | null>(null);
+
+  const editing = formOpen || action !== null;
+  useEffect(() => onEditingChange?.(editing), [editing, onEditingChange]);
 
   const revisions = project.budgetRevisions ?? [];
   const active = revisions.find((r) => isActiveRevision(r.status)) ?? null;

@@ -11,6 +11,11 @@ import {
   actorErrorResponse,
 } from "@/lib/actor";
 import { isAuthRequired } from "@/lib/session";
+import {
+  ConflictError,
+  conflictResponse,
+  lockProjectRow,
+} from "@/lib/conflict";
 
 const INTERNAL_REVIEW_CHECKED_NOTE = "INTERNAL_REVIEW_CHECKED";
 
@@ -55,6 +60,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const {
       field,
       value,
+      expectedValue,
       actorRole,
       actorUserId: claimedActorUserId,
     } = updateFieldSchema.parse(body);
@@ -416,26 +422,56 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     }
 
     // Update project
-    const [updatedProject] = await prisma.$transaction([
-      prisma.project.update({
+    const updatedProject = await prisma.$transaction(async (tx) => {
+      await lockProjectRow(tx, id);
+      if (expectedValue !== undefined) {
+        const latest = await tx.project.findUniqueOrThrow({
+          where: { id },
+          select: {
+            vendorCode: true,
+            costCenter: true,
+            maintenanceFeeActual: true,
+            electricityFeeActual: true,
+          },
+        });
+        const isFee =
+          dbField === "maintenanceFeeActual" ||
+          dbField === "electricityFeeActual";
+        const raw = latest[dbField as keyof typeof latest];
+        const current = isFee ? Number(raw ?? 0).toFixed(2) : String(raw ?? "");
+        const changed = isFee
+          ? Number(current) !== (parseFloat(expectedValue) || 0)
+          : current !== expectedValue;
+        // ค่าที่จะบันทึกเหมือนค่าปัจจุบันอยู่แล้ว ไม่ต้องเตือน
+        const same = isFee
+          ? Number(current) === Number(updateData[dbField])
+          : current === value;
+        if (changed && !same) {
+          throw new ConflictError(
+            `มีคนแก้ช่องนี้เป็น "${current || "(ว่าง)"}" ไปก่อนแล้ว`,
+            current,
+          );
+        }
+      }
+
+      const updated = await tx.project.update({
         where: { id },
         data: updateData,
-      }),
-      ...(actorUser && actorRole
-        ? [
-            prisma.projectStatusActionLog.create({
-              data: {
-                projectId: id,
-                statusRecordId: project.currentStatusId,
-                actionType: `FIELD_UPDATE:${dbField}`,
-                actorUserId: actorUser.id,
-                actorRole,
-                note: value,
-              },
-            }),
-          ]
-        : []),
-    ]);
+      });
+      if (actorUser && actorRole) {
+        await tx.projectStatusActionLog.create({
+          data: {
+            projectId: id,
+            statusRecordId: project.currentStatusId,
+            actionType: `FIELD_UPDATE:${dbField}`,
+            actorUserId: actorUser.id,
+            actorRole,
+            note: value,
+          },
+        });
+      }
+      return updated;
+    });
 
     // ข้อมูลประกอบเปลี่ยน (รหัสเจ้าหนี้/ศูนย์ต้นทุน) → เช็คว่าพร้อมอนุมัติแล้วหรือยัง
     await statusService.notifyOnDataProgress(id);
@@ -445,6 +481,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       project: updatedProject,
     });
   } catch (error) {
+    const conflict = conflictResponse(error);
+    if (conflict) return conflict;
     const actorResponse = actorErrorResponse(error);
     if (actorResponse) return actorResponse;
     return handleApiError(error);

@@ -519,6 +519,7 @@ export async function GET(request: NextRequest) {
           date: formatDateInput(m.date),
           purpose: m.purpose || "",
           decisionStatusCode: m.decisionStatusCode || null,
+          updatedAt: m.updatedAt.toISOString(),
         })),
         _meetingSummary: {
           board: boardMeeting

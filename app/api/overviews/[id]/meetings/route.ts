@@ -4,6 +4,12 @@ import type { Prisma } from "@/app/generated/prisma/client";
 import { successResponse, handleApiError } from "@/lib/api-response";
 import { deleteMeetingSchema, updateMeetingsSchema } from "../../schema";
 import { resolveActor, actorErrorResponse } from "@/lib/actor";
+import {
+  ConflictError,
+  conflictResponse,
+  lockProjectRow,
+} from "@/lib/conflict";
+import { meetingBase } from "@/lib/meeting-conflict";
 import { statusService } from "@/lib/status-service";
 import { StatusCode, formatStatusDisplay } from "@/lib/status-constants";
 
@@ -18,7 +24,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const { meetings, deanApprovalLink, actorRole, actorUserId } =
+    const { meetings, deanApprovalLink, base, actorRole, actorUserId } =
       updateMeetingsSchema.parse(body);
 
     if (actorRole !== "งานวิจัย" || !actorUserId) {
@@ -53,6 +59,36 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     // Use a transaction to update meetings atomically without deleting history.
     const result = await prisma.$transaction(
       async (tx: Prisma.TransactionClient) => {
+        await lockProjectRow(tx, id);
+        if (base) {
+          const latest = await tx.project.findUniqueOrThrow({
+            where: { id },
+            select: { docLink: true, meetings: true },
+          });
+          const current = meetingBase(
+            latest.meetings.map((m) => ({
+              id: m.id,
+              type: m.type,
+              updatedAt: m.updatedAt.toISOString(),
+            })),
+            latest.docLink,
+          );
+          const signature = (b: {
+            meetings: { id: string; updatedAt: string }[];
+            docLink: string;
+          }) =>
+            [
+              ...b.meetings.map((m) => `${m.id}@${m.updatedAt}`).sort(),
+              b.docLink,
+            ].join("|");
+          if (signature(current) !== signature(base)) {
+            throw new ConflictError(
+              "มีคนแก้ข้อมูลมติของโครงการนี้ไปก่อนแล้ว",
+              current,
+            );
+          }
+        }
+
         for (const m of meetings) {
           const data = {
             type: m.type,
@@ -62,12 +98,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
             decisionStatusCode: m.decisionStatusCode || null,
           };
 
-          if (m.id && !m.id.startsWith("new-")) {
-            await tx.meeting.updateMany({
-              where: { id: m.id, projectId: id },
-              data,
-            });
-          } else {
+          const updated =
+            m.id && !m.id.startsWith("new-")
+              ? await tx.meeting.updateMany({
+                  where: { id: m.id, projectId: id },
+                  data,
+                })
+              : null;
+          // มติใหม่ หรือมติที่คนอื่นลบไปแล้วแต่ผู้ใช้ยืนยันบันทึกทับ
+          if (!updated || (updated.count === 0 && base)) {
             await tx.meeting.create({
               data: {
                 ...data,
@@ -152,6 +191,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       project: result,
     });
   } catch (error) {
+    const conflict = conflictResponse(error);
+    if (conflict) return conflict;
     const actorResponse = actorErrorResponse(error);
     if (actorResponse) return actorResponse;
     return handleApiError(error);

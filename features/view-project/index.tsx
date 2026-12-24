@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,9 @@ import { useCurrentActor } from "@/lib/use-current-actor";
 import { SessionBadge } from "@/components/SessionBadge";
 
 // Import Sections
+import { isAxiosError } from "axios";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
+import { meetingBase, saveMeetings } from "@/lib/meeting-conflict";
 import {
   ProjectRevisionCard,
   type ProjectRevision,
@@ -93,6 +96,7 @@ type ProjectRecord = {
     date: string;
     purpose?: string | null;
     decisionStatusCode?: string | null;
+    updatedAt?: string;
   }>;
   roleCompletions?: Array<{ role: string; isComplete: boolean }>;
   budgetRevisions?: ProjectRevision[];
@@ -125,6 +129,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
   const [savingMeeting, setSavingMeeting] = useState(false);
   const [uploadingReport, setUploadingReport] = useState(false);
   const [deletingReport, setDeletingReport] = useState(false);
+  const [editingRevision, setEditingRevision] = useState(false);
   const reportFileInputRef = useRef<HTMLInputElement>(null);
 
   // Lookup data / relations
@@ -135,129 +140,95 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     note3: false,
   });
 
-  useEffect(() => {
-    // If no projectId, we fetch the latest one. No early return needed.
+  // If no projectId, we fetch the latest one. No early return needed.
+  const fetchProject = async (silent: boolean) => {
+    try {
+      if (!silent) setLoading(true);
+      const { projectService } = await import("@/services/projectService");
 
-    const fetchProject = async () => {
-      try {
-        setLoading(true);
-        const { projectService } = await import("@/services/projectService");
+      let project;
+      if (projectId) {
+        project = await projectService.getProject(projectId);
+      } else {
+        project = await projectService.getLatestProject();
+      }
 
-        let project;
-        if (projectId) {
-          project = await projectService.getProject(projectId);
-        } else {
-          project = await projectService.getLatestProject();
-        }
+      if (!project) {
+        setError("ไม่พบข้อมูลโครงการ");
+        return true;
+      }
 
-        if (!project) {
-          setError("ไม่พบข้อมูลโครงการ");
-          setLoading(false);
-          return;
-        }
+      setProjectData(project as ProjectRecord);
 
-        setProjectData(project as ProjectRecord);
+      // Transform API response to FormData
+      const mappedData: FormData = {
+        // ... previous fields ...
+        receiptNumber: project.receiptNumber || "",
+        projectNameThai: project.projectNameThai,
+        projectNameEng: project.projectNameEng || "",
+        leaderName: project.leader?.name || "",
+        leaderPosition: project.leaderPosition,
+        department: project.department,
+        leaderEmail: project.leader?.email || "",
+        coLeaderName: project.coLeader?.name || "",
+        coLeaderEmail: project.coLeader?.email || "",
+        startDate: project.startDate?.split("T")[0] || "",
+        endDate: project.endDate?.split("T")[0] || "",
+        background: project.background || "",
+        projectDetails: project.projectDetails || "",
+        objectives: project.objectives || "",
+        scope: project.scope || "",
+        implementationPlan: project.implementationPlan || "",
+        serviceType: project.serviceType || "",
+        targetGroups:
+          project.targetGroups?.map(
+            (tg: { targetGroupId: string }) => tg.targetGroupId,
+          ) || [],
+        strategies:
+          project.strategies?.map(
+            (s: { strategyId: string }) => s.strategyId,
+          ) || [],
+        participants: [
+          {
+            id: 1,
+            count: project.participantCount?.toString() || "",
+            details: project.participantDetails || "",
+          },
+        ],
+        venue: project.venue || "",
+        committee: project.committee || "",
+        expectedBenefits: project.expectedBenefits || "",
+        projectEvaluation: project.projectEvaluation || "",
 
-        // Transform API response to FormData
-        const mappedData: FormData = {
-          // ... previous fields ...
-          receiptNumber: project.receiptNumber || "",
-          projectNameThai: project.projectNameThai,
-          projectNameEng: project.projectNameEng || "",
-          leaderName: project.leader?.name || "",
-          leaderPosition: project.leaderPosition,
-          department: project.department,
-          leaderEmail: project.leader?.email || "",
-          coLeaderName: project.coLeader?.name || "",
-          coLeaderEmail: project.coLeader?.email || "",
-          startDate: project.startDate?.split("T")[0] || "",
-          endDate: project.endDate?.split("T")[0] || "",
-          background: project.background || "",
-          projectDetails: project.projectDetails || "",
-          objectives: project.objectives || "",
-          scope: project.scope || "",
-          implementationPlan: project.implementationPlan || "",
-          serviceType: project.serviceType || "",
-          targetGroups:
-            project.targetGroups?.map(
-              (tg: { targetGroupId: string }) => tg.targetGroupId,
-            ) || [],
-          strategies:
-            project.strategies?.map(
-              (s: { strategyId: string }) => s.strategyId,
-            ) || [],
-          participants: [
-            {
-              id: 1,
-              count: project.participantCount?.toString() || "",
-              details: project.participantDetails || "",
-            },
-          ],
-          venue: project.venue || "",
-          committee: project.committee || "",
-          expectedBenefits: project.expectedBenefits || "",
-          projectEvaluation: project.projectEvaluation || "",
+        budgetSourceExtGov: project.budgetSourceExtGov?.toString() || "",
+        budgetSourceExtPrivate:
+          project.budgetSourceExtPrivate?.toString() || "",
+        budgetSourceExtForeign:
+          project.budgetSourceExtForeign?.toString() || "",
+        budgetSourceInternal: project.budgetSourceInternal?.toString() || "",
 
-          budgetSourceExtGov: project.budgetSourceExtGov?.toString() || "",
-          budgetSourceExtPrivate:
-            project.budgetSourceExtPrivate?.toString() || "",
-          budgetSourceExtForeign:
-            project.budgetSourceExtForeign?.toString() || "",
-          budgetSourceInternal: project.budgetSourceInternal?.toString() || "",
+        incomeSupportItems: project.incomeItems
+          .filter((i: { type: string }) => i.type === "SUPPORT")
+          .map((i: { id: string; name: string; amount: number }) => ({
+            id: i.id,
+            name: i.name,
+            amount: i.amount.toString(),
+          })),
 
-          incomeSupportItems: project.incomeItems
-            .filter((i: { type: string }) => i.type === "SUPPORT")
-            .map((i: { id: string; name: string; amount: number }) => ({
-              id: i.id,
-              name: i.name,
-              amount: i.amount.toString(),
-            })),
+        incomeRegistrationItems: project.incomeItems
+          .filter((i: { type: string }) => i.type === "REGISTRATION")
+          .map((i: { id: string; name: string; amount: number }) => ({
+            id: i.id,
+            name: i.name,
+            amount: i.amount.toString(),
+          })),
 
-          incomeRegistrationItems: project.incomeItems
-            .filter((i: { type: string }) => i.type === "REGISTRATION")
-            .map((i: { id: string; name: string; amount: number }) => ({
-              id: i.id,
-              name: i.name,
-              amount: i.amount.toString(),
-            })),
-
-          customIncomeCategories: Object.values(
-            project.incomeItems
-              .filter((i: { type: string }) => i.type === "OTHER")
-              .reduce(
-                (
-                  acc: Record<
-                    string,
-                    {
-                      id: number;
-                      categoryName: string;
-                      items: { id: string; name: string; amount: string }[];
-                    }
-                  >,
-                  item: {
-                    type: string;
-                    categoryName?: string;
-                    id: string;
-                    name: string;
-                    amount: number;
-                  },
-                ) => {
-                  const catName = item.categoryName || "หมวดหมู่อื่นๆ";
-                  if (!acc[catName]) {
-                    acc[catName] = {
-                      id: Date.now() + Math.random(),
-                      categoryName: catName,
-                      items: [],
-                    };
-                  }
-                  acc[catName].items.push({
-                    id: item.id,
-                    name: item.name,
-                    amount: item.amount.toString(),
-                  });
-                  return acc;
-                },
-                {} as Record<
+        customIncomeCategories: Object.values(
+          project.incomeItems
+            .filter((i: { type: string }) => i.type === "OTHER")
+            .reduce(
+              (
+                acc: Record<
                   string,
                   {
                     id: number;
@@ -265,34 +236,84 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                     items: { id: string; name: string; amount: string }[];
                   }
                 >,
-              ),
-          ),
+                item: {
+                  type: string;
+                  categoryName?: string;
+                  id: string;
+                  name: string;
+                  amount: number;
+                },
+              ) => {
+                const catName = item.categoryName || "หมวดหมู่อื่นๆ";
+                if (!acc[catName]) {
+                  acc[catName] = {
+                    id: Date.now() + Math.random(),
+                    categoryName: catName,
+                    items: [],
+                  };
+                }
+                acc[catName].items.push({
+                  id: item.id,
+                  name: item.name,
+                  amount: item.amount.toString(),
+                });
+                return acc;
+              },
+              {} as Record<
+                string,
+                {
+                  id: number;
+                  categoryName: string;
+                  items: { id: string; name: string; amount: string }[];
+                }
+              >,
+            ),
+        ),
 
-          expenseRemuneration: project.expenseRemuneration?.toString() || "",
-          expenseSupplies: project.expenseSupplies?.toString() || "",
-          expenseMaterials: project.expenseMaterials?.toString() || "",
-          expenseUtilities: project.expenseUtilities?.toString() || "",
-          expenseSubsidy: project.expenseSubsidy?.toString() || "",
-          expenseReserve: project.expenseReserve?.toString() || "",
-        };
+        expenseRemuneration: project.expenseRemuneration?.toString() || "",
+        expenseSupplies: project.expenseSupplies?.toString() || "",
+        expenseMaterials: project.expenseMaterials?.toString() || "",
+        expenseUtilities: project.expenseUtilities?.toString() || "",
+        expenseSubsidy: project.expenseSubsidy?.toString() || "",
+        expenseReserve: project.expenseReserve?.toString() || "",
+      };
 
-        setFormData(mappedData);
-        setCollaborators(project.collaborators || []);
-        setManagers(project.managers || []);
-        setNotes({
-          note2: project.note2,
-          note3: project.note3,
-        });
-      } catch (err) {
-        console.error("Failed to fetch project:", err);
-        setError("ไม่สามารถโหลดข้อมูลโครงการได้");
-      } finally {
-        setLoading(false);
+      setFormData(mappedData);
+      setCollaborators(project.collaborators || []);
+      setManagers(project.managers || []);
+      setNotes({
+        note2: project.note2,
+        note3: project.note3,
+      });
+      setError(null);
+      return true;
+    } catch (err) {
+      console.error("Failed to fetch project:", err);
+      if (isAxiosError(err) && err.response?.status === 404) {
+        setError("ไม่พบโครงการนี้ หรือถูกลบไปแล้ว");
+        return true;
       }
-    };
+      if (!silent) setError("ไม่สามารถโหลดข้อมูลโครงการได้");
+      return false;
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  };
 
-    fetchProject();
-  }, [projectId]);
+  // โหลดครั้งแรก และตามการเปลี่ยนแปลงของคนอื่น (หยุดไว้ระหว่างกรอกหรือบันทึก)
+  useLiveRefresh({
+    load: fetchProject,
+    projectId,
+    paused: Boolean(
+      savingAction ||
+      pendingAction ||
+      meetingForm ||
+      savingMeeting ||
+      uploadingReport ||
+      deletingReport ||
+      editingRevision,
+    ),
+  });
 
   const statusCode = projectData?.currentStatusCode ?? "DRAFT";
   const isInternalReviewChecked = Boolean(
@@ -490,32 +511,26 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     }
     setSavingMeeting(true);
     try {
-      const response = await fetch(
-        `/api/overviews/${projectData.id}/meetings`,
+      await saveMeetings(
+        projectData.id,
         {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            meetings: [
-              {
-                id: meetingForm.id,
-                type: meetingForm.type,
-                no: meetingForm.no,
-                date: meetingForm.date,
-                purpose: meetingForm.purpose,
-                decisionStatusCode: meetingForm.decisionStatusCode || null,
-              },
-            ],
-            deanApprovalLink: meetingForm.deanApprovalLink,
-            actorRole: userRole,
-            actorUserId: currentActor.id,
-          }),
+          meetings: [
+            {
+              id: meetingForm.id,
+              type: meetingForm.type,
+              no: meetingForm.no,
+              date: meetingForm.date,
+              purpose: meetingForm.purpose,
+              decisionStatusCode: meetingForm.decisionStatusCode || null,
+            },
+          ],
+          deanApprovalLink: meetingForm.deanApprovalLink,
+          actorRole: userRole,
+          actorUserId: currentActor.id,
         },
+        // ฟอร์มเปิดอยู่ = หยุดรับข้อมูลใหม่ ค่านี้จึงเป็นค่าที่เห็นตอนเปิดฟอร์ม
+        meetingBase(projectData.meetings, projectData.docLink),
       );
-      const responseData = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(responseData?.error ?? "บันทึกมติไม่สำเร็จ");
-      }
       window.location.reload();
     } catch (error) {
       alert(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
@@ -828,6 +843,7 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                   userRole={userRole}
                   actorUserId={currentActor.id}
                   isOwner={ownsProject(projectData)}
+                  onEditingChange={setEditingRevision}
                 />
 
                 {canShowMeetingSection && (

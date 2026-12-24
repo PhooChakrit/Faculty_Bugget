@@ -21,6 +21,8 @@ export const updateFieldSchema = z.object({
     "_internalReviewChecked",
   ]),
   value: z.string(),
+  /** ค่าที่ผู้ใช้เห็นตอนเริ่มแก้ — ไม่ตรงกับค่าปัจจุบัน = มีคนแก้ไปก่อน (409) */
+  expectedValue: z.string().optional(),
   actorRole: z.enum(actorRoles).optional(),
   actorUserId: z.string().optional(),
 });
@@ -39,6 +41,13 @@ export const meetingRecordSchema = z.object({
 export const updateMeetingsSchema = z.object({
   meetings: z.array(meetingRecordSchema).min(0),
   deanApprovalLink: z.string().optional(),
+  /** มติที่ผู้ใช้เห็นตอนเปิดฟอร์ม — ไม่ตรงกับปัจจุบัน = มีคนแก้ไปก่อน (409) */
+  base: z
+    .object({
+      meetings: z.array(z.object({ id: z.string(), updatedAt: z.string() })),
+      docLink: z.string(),
+    })
+    .optional(),
   actorRole: z.enum(actorRoles).optional(),
   actorUserId: z.string().optional(),
 });

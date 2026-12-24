@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BarChart3, Calculator, Layers3, Loader2, Wallet } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { departmentLabel } from "@/lib/departments";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { Card } from "@/components/ui/card";
 
 type DashboardSummary = {
@@ -88,12 +89,15 @@ export default function ExpenseDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  // ตัวกรองที่ผู้ใช้เลือกล่าสุด
+  const filterKeyRef = useRef("");
 
-    async function loadDashboard() {
-      setIsLoading(true);
-      setError(null);
+  const loadDashboard = useCallback(
+    async (silent: boolean, signal?: AbortSignal) => {
+      if (!silent) {
+        setIsLoading(true);
+        setError(null);
+      }
       try {
         const params = new URLSearchParams({
           department: departmentFilter,
@@ -101,25 +105,42 @@ export default function ExpenseDashboardPage() {
           fiscalYear: fiscalYearFilter,
           category: categoryFilter,
         });
+        if (!silent) filterKeyRef.current = params.toString();
         const response = await fetch(`/api/expense-dashboard?${params}`, {
-          signal: controller.signal,
+          signal,
         });
         const json = await response.json().catch(() => null);
         if (!response.ok || !json?.success) {
           throw new Error(json?.error ?? "ไม่สามารถโหลดข้อมูล Dashboard ได้");
         }
+        // เปลี่ยนตัวกรองระหว่างโหลดเบื้องหลัง → ทิ้งผลของตัวกรองเก่า
+        if (silent && filterKeyRef.current !== params.toString()) return false;
         setData(json.data);
+        setError(null);
+        return true;
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return false;
+        }
+        if (!silent) {
+          setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+        }
+        return false;
       } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
+        if (!silent && !signal?.aborted) setIsLoading(false);
       }
-    }
+    },
+    [departmentFilter, fiscalYearFilter, statusFilter, categoryFilter],
+  );
 
-    loadDashboard();
+  useEffect(() => {
+    const controller = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadDashboard(false, controller.signal);
     return () => controller.abort();
-  }, [departmentFilter, fiscalYearFilter, statusFilter, categoryFilter]);
+  }, [loadDashboard]);
+
+  useLiveRefresh({ load: loadDashboard, loadOnMount: false });
 
   const maxDepartmentTotal = useMemo(() => {
     if (!data?.departments.length) return 0;

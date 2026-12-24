@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {
 import { departmentLabel } from "@/lib/departments";
 import { getStatusBadge } from "@/lib/status-constants";
 import { type ActorRole } from "@/lib/mock-actors";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { useCurrentActor } from "@/lib/use-current-actor";
 import { SessionBadge } from "@/components/SessionBadge";
 
@@ -74,20 +75,26 @@ export default function ProjectListPage() {
       const json = await response.json();
 
       if (json.success && json.data.projects) {
-        setProjects(json.data.projects);
+        const latest: ProjectSummary[] = json.data.projects;
+        setProjects(latest);
+        // โครงการที่คนอื่นลบไปแล้ว ต้องหลุดจากรายการที่เลือกไว้ด้วย
+        const ids = new Set(latest.map((p) => p.id));
+        setSelectedProjects(
+          (prev) => new Set([...prev].filter((id) => ids.has(id))),
+        );
+        return true;
       }
+      return false;
     } catch (error) {
       console.error("Failed to load projects:", error);
+      return false;
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    // โหลดข้อมูลตอน mount — setState เกิดหลัง fetch ตอบกลับ
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchProjects();
-  }, []);
+  // โหลดครั้งแรก และตามการเปลี่ยนแปลงของคนอื่น
+  useLiveRefresh({ load: fetchProjects, paused: isDeleting });
 
   const renderStatusBadge = (code: string | null | undefined) => {
     const { label, className } = getStatusBadge(code);

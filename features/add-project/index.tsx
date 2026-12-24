@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,14 @@ import {
   projectApiToFormState,
   stripEmptyStringValues,
 } from "./project-sync";
+
+import {
+  conflictLabels,
+  conflictProject,
+  mergeForm,
+  type FormSnapshot,
+  type SyncPoint,
+} from "./merge-form";
 
 // Import Sections
 import { BasicInfoSection } from "./components/sections/BasicInfoSection";
@@ -135,6 +143,104 @@ function AddProjectContent() {
   // สถานะปัจจุบันของโครงการที่กำลังแก้ (ใช้เลือกปลายทางตอน submit)
   const currentStatusRef = useRef<string | null>(null);
 
+  // จุดที่ฟอร์มกับ server ตรงกันล่าสุด ใช้หาว่าใครแก้ช่องไหน
+  const syncPointRef = useRef<SyncPoint | null>(null);
+  // บันทึกทีละครั้ง — ถ้าซ้อนกันจะเห็นการบันทึกของตัวเองเป็นของคนอื่น
+  const saveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+
+  /**
+   * บันทึกโดยไม่ทับของคนอื่น: ถ้ามีคนแก้ไปก่อน จะรวมช่องที่เขาแก้เข้ามาในฟอร์ม
+   * แล้วบันทึกใหม่ และถามผู้ใช้เฉพาะช่องที่แก้ชนกัน
+   */
+  const saveProject = useCallback(
+    (
+      pid: string,
+      snapshot: FormSnapshot,
+      buildPayload: (s: FormSnapshot) => Record<string, unknown>,
+    ): Promise<FormSnapshot> => {
+      const run = async () => {
+        let mine = snapshot;
+        let expected = syncPointRef.current?.updatedAt;
+        for (;;) {
+          const payload = buildPayload(mine);
+          if (Object.keys(payload).length === 0) return mine;
+          try {
+            const saved = await projectService.updateProject(
+              pid,
+              payload as UpdateProjectInput,
+              expected,
+            );
+            lastSyncedRef.current = mergeSyncedPayload(
+              lastSyncedRef.current,
+              payload,
+            );
+            syncPointRef.current = {
+              local: mine,
+              server: projectApiToFormState(saved),
+              updatedAt: saved.updatedAt,
+            };
+            return mine;
+          } catch (error) {
+            const latest = conflictProject(error);
+            const base = syncPointRef.current;
+            if (!latest || !base) throw error;
+
+            const server = projectApiToFormState(latest);
+            const { theirs, conflicts } = mergeForm(base, mine, server);
+            const keepMine =
+              conflicts.length > 0 &&
+              window.confirm(
+                `มีคนแก้ช่องเดียวกับคุณไปก่อนแล้ว: ${conflictLabels(conflicts)}\n\nตกลง = ใช้ของคุณ\nยกเลิก = ใช้ค่าล่าสุดของอีกคน`,
+              );
+            const { collaborators, note2, note3, ...form } = theirs;
+            const skip = new Set(keepMine ? conflicts : []);
+            const take = (key: string, value: unknown) =>
+              value !== undefined && !skip.has(key);
+
+            const formChanges = Object.fromEntries(
+              Object.entries(form).filter(([key, value]) => take(key, value)),
+            );
+            const nextNotes: Notes = {
+              note2: take("note2", note2) ? Boolean(note2) : mine.notes.note2,
+              note3: take("note3", note3) ? Boolean(note3) : mine.notes.note3,
+            };
+            const nextCollaborators = take("collaborators", collaborators)
+              ? (collaborators as Collaborator[])
+              : mine.collaborators;
+            mine = {
+              form: { ...mine.form, ...formChanges } as FormDataSchemaType,
+              collaborators: nextCollaborators,
+              notes: nextNotes,
+            };
+            for (const [key, value] of Object.entries(formChanges)) {
+              setValue(key as keyof FormDataSchemaType, value as never);
+            }
+            setCollaborators(nextCollaborators);
+            setNotes(nextNotes);
+
+            // เทียบกับข้อมูลล่าสุดแทน จะได้ส่งเฉพาะช่องที่ผู้ใช้แก้จริง
+            expected = latest.updatedAt;
+            lastSyncedRef.current = buildApiPayloadFromForm(
+              server.form,
+              server.collaborators,
+              server.notes,
+              leaderIdRef.current,
+            );
+            syncPointRef.current = {
+              local: server,
+              server,
+              updatedAt: latest.updatedAt,
+            };
+          }
+        }
+      };
+      const result = saveQueueRef.current.then(run, run);
+      saveQueueRef.current = result.catch(() => undefined);
+      return result;
+    },
+    [setValue],
+  );
+
   /** Load project when id in URL */
   useEffect(() => {
     if (!projectId) {
@@ -171,6 +277,12 @@ function AddProjectContent() {
         methods.reset(form);
         setCollaborators(col);
         setNotes(n);
+        const loaded = { form, collaborators: col, notes: n };
+        syncPointRef.current = {
+          local: loaded,
+          server: loaded,
+          updatedAt: p.updatedAt,
+        };
         lastSyncedRef.current = buildApiPayloadFromForm(
           form,
           col,
@@ -216,16 +328,24 @@ function AddProjectContent() {
           router.replace(`/add-project?id=${pid}`);
         }
 
-        await projectService.updateProject(pid, cleaned as UpdateProjectInput);
-        lastSyncedRef.current = mergeSyncedPayload(
-          lastSyncedRef.current,
-          cleaned,
+        const saved = await saveProject(
+          pid,
+          { form: structuredClone(values), collaborators, notes },
+          // คำนวณตอนถึงคิว — การบันทึกก่อนหน้าอาจส่งบางช่องไปแล้ว
+          (s) =>
+            stripEmptyStringValues(
+              diffApiPayload(
+                lastSyncedRef.current,
+                buildApiPayloadFromForm(
+                  s.form,
+                  s.collaborators,
+                  s.notes,
+                  leaderIdRef.current,
+                ),
+              ),
+            ),
         );
-        backupFormToLocalStorage(pid, {
-          form: values,
-          collaborators,
-          notes,
-        });
+        backupFormToLocalStorage(pid, saved);
       } catch (e) {
         console.error("Autosave failed:", e);
       }
@@ -239,6 +359,7 @@ function AddProjectContent() {
     hydrated,
     getValues,
     router,
+    saveProject,
   ]);
 
   const handleInputChange = (
@@ -277,16 +398,23 @@ function AddProjectContent() {
     if (!validatedData || !projectId) return;
     setIsSubmittingFinal(true);
     try {
+      const saved = await saveProject(
+        projectId,
+        { form: validatedData, collaborators, notes },
+        (s) =>
+          buildApiPayloadFromForm(
+            s.form,
+            s.collaborators,
+            s.notes,
+            leaderIdRef.current,
+          ),
+      );
       const base = buildApiPayloadFromForm(
-        validatedData,
-        collaborators,
-        notes,
+        saved.form,
+        saved.collaborators,
+        saved.notes,
         leaderIdRef.current,
       );
-      const payload: UpdateProjectInput = {
-        ...(base as UpdateProjectInput),
-      };
-      await projectService.updateProject(projectId, payload);
       // โครงการที่ถูกส่งกลับแก้ไข (RECALL) → กลับไป STATUS_1 ให้ฝ่ายวิจัยตรวจใหม่
       // โครงการร่าง (DRAFT) → เสนอหัวหน้าภาควิชา (STATUS_0) ตามปกติ
       const isRecallEdit = currentStatusRef.current === "RECALL";

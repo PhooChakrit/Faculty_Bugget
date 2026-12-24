@@ -4,7 +4,13 @@ import {
   assertCanManageProject,
   isRealSessionActive,
 } from "@/lib/actor";
+import { z } from "zod";
 import prisma from "@/lib/prisma";
+import {
+  ConflictError,
+  conflictResponse,
+  lockProjectRow,
+} from "@/lib/conflict";
 import { Prisma } from "@/app/generated/prisma/client";
 import {
   successResponse,
@@ -17,6 +23,16 @@ import {
   UpdateProjectInput,
 } from "../schema";
 import { formatStatusDisplay } from "@/lib/status-constants";
+
+const projectFormInclude = {
+  leader: { select: { id: true, name: true, email: true } },
+  coLeader: { select: { id: true, name: true, email: true } },
+  targetGroups: { include: { targetGroup: true } },
+  strategies: { include: { strategy: true } },
+  incomeItems: true,
+  collaborators: true,
+  managers: true,
+} satisfies Prisma.ProjectInclude;
 
 type RouteParams = {
   params: Promise<{ id: string }>;
@@ -82,6 +98,11 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     const body = await request.json();
     const data = updateProjectSchema.parse(body) as UpdateProjectInput;
+    // เวอร์ชันที่ฟอร์มโหลดไป — ไม่ตรงกับปัจจุบัน = มีคนแก้ไปก่อน (409) ให้ฟอร์มรวมข้อมูลก่อน
+    const expectedUpdatedAt = z
+      .string()
+      .optional()
+      .parse(body.expectedUpdatedAt);
 
     const {
       targetGroupIds,
@@ -126,6 +147,17 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     // Update project with transaction for relations
     const project = await prisma.$transaction(
       async (tx: Prisma.TransactionClient) => {
+        await lockProjectRow(tx, id);
+        if (expectedUpdatedAt) {
+          const latest = await tx.project.findUniqueOrThrow({
+            where: { id },
+            include: projectFormInclude,
+          });
+          if (latest.updatedAt.toISOString() !== expectedUpdatedAt) {
+            throw new ConflictError("มีคนแก้โครงการนี้ไปก่อนแล้ว", latest);
+          }
+        }
+
         const updateData: Prisma.ProjectUpdateInput = {
           ...projectData,
           ...(startDate && { startDate: new Date(startDate) }),
@@ -269,21 +301,15 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
                 },
               }),
           },
-          include: {
-            leader: { select: { id: true, name: true, email: true } },
-            coLeader: { select: { id: true, name: true, email: true } },
-            targetGroups: { include: { targetGroup: true } },
-            strategies: { include: { strategy: true } },
-            incomeItems: true,
-            collaborators: true,
-            managers: true,
-          },
+          include: projectFormInclude,
         });
       },
     );
 
     return successResponse(project);
   } catch (error) {
+    const conflict = conflictResponse(error);
+    if (conflict) return conflict;
     const actorResponse = actorErrorResponse(error);
     if (actorResponse) return actorResponse;
     return handleApiError(error);

@@ -32,8 +32,16 @@ export const projectService = {
     return response.data.data; // API returns { success: true, data: project }
   },
 
-  updateProject: async (id: string, data: UpdateProjectInput) => {
-    const response = await axios.put(`${API_URL}/${id}`, data);
+  /** expectedUpdatedAt = เวอร์ชันที่โหลดมา · ถ้ามีคนแก้ไปก่อนจะได้ 409 พร้อมข้อมูลล่าสุด */
+  updateProject: async (
+    id: string,
+    data: UpdateProjectInput,
+    expectedUpdatedAt?: string,
+  ) => {
+    const response = await axios.put(`${API_URL}/${id}`, {
+      ...data,
+      expectedUpdatedAt,
+    });
     return response.data.data;
   },
 

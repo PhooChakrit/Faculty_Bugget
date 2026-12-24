@@ -1,7 +1,7 @@
 "use client";
 
 import { departmentLabel } from "@/lib/departments";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,12 @@ import {
   type RevisionType,
 } from "@/lib/project-revision";
 import { useCurrentActor } from "@/lib/use-current-actor";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
+import {
+  meetingBase,
+  saveMeetings,
+  type MeetingBase,
+} from "@/lib/meeting-conflict";
 import { SessionBadge } from "@/components/SessionBadge";
 
 // --- 1. Data Interface ---
@@ -119,6 +125,7 @@ interface MeetingRecord {
   date: string;
   purpose?: string; // เพื่อดำเนินการ
   decisionStatusCode?: "STATUS_4" | "STATUS_5" | null;
+  updatedAt?: string;
 }
 
 interface MeetingSummaryRecord {
@@ -582,6 +589,8 @@ export default function ProjectTrackingPage() {
     field: string;
   } | null>(null);
   const [editingValue, setEditingValue] = useState<string>("");
+  // ค่าที่เห็นตอนเริ่มแก้ ส่งไปให้ server เทียบว่ามีคนแก้ไปก่อนหรือไม่
+  const [editingOriginal, setEditingOriginal] = useState<string>("");
   const [savingCell, setSavingCell] = useState<string | null>(null);
   const [savingCostCenterFileProjectId, setSavingCostCenterFileProjectId] =
     useState<string | null>(null);
@@ -593,15 +602,16 @@ export default function ProjectTrackingPage() {
     projectId: string;
     list: MeetingRecord[];
     deanApprovalLink: string;
+    base: MeetingBase;
   } | null>(null);
   const [activeMeetingTab, setActiveMeetingTab] = useState<"BOARD" | "DEAN">(
     "BOARD",
   );
 
   // --- Load & Transform ---
-  const loadProjects = async () => {
+  const loadProjects = async (silent: boolean) => {
     try {
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
       const response = await fetch("/api/overviews");
 
       if (!response.ok) {
@@ -612,22 +622,34 @@ export default function ProjectTrackingPage() {
 
       if (data.success && data.data.projects) {
         setProjects(data.data.projects);
+        return true;
       } else {
         throw new Error("Invalid response format");
       }
     } catch (error) {
       console.error("Failed to load project data:", error);
-      alert("ไม่สามารถโหลดข้อมูลโครงการได้ กรุณาลองใหม่อีกครั้ง");
+      if (!silent) {
+        alert("ไม่สามารถโหลดข้อมูลโครงการได้ กรุณาลองใหม่อีกครั้ง");
+      }
+      return false;
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    // โหลดข้อมูลตอน mount — setState เกิดหลัง fetch ตอบกลับ
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadProjects();
-  }, []);
+  // โหลดครั้งแรก และตามการเปลี่ยนแปลงของคนอื่น (หยุดไว้ระหว่างแก้หรือบันทึก)
+  const refreshNow = useLiveRefresh({
+    load: loadProjects,
+    paused: Boolean(
+      editingCell ||
+      editingMeetings ||
+      savingCell ||
+      savingCostCenterFileProjectId ||
+      savingPhysicalFileKey ||
+      showBulkApproveConfirm ||
+      isBulkApproving,
+    ),
+  });
 
   // ล้างรายการที่เลือกเมื่อบทบาทหรือตัวกรองเปลี่ยน (ทำระหว่าง render แทน useEffect)
   const selectionResetKey = JSON.stringify([
@@ -663,6 +685,7 @@ export default function ProjectTrackingPage() {
   ) => {
     setEditingCell({ projectId, field });
     setEditingValue(currentValue || "");
+    setEditingOriginal(currentValue || "");
   };
 
   // Cancel editing
@@ -679,9 +702,8 @@ export default function ProjectTrackingPage() {
     setSavingCell(cellKey);
 
     try {
-      const response = await fetch(
-        `/api/overviews/${editingCell.projectId}/field`,
-        {
+      const save = (expectedValue: string) =>
+        fetch(`/api/overviews/${editingCell.projectId}/field`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -689,13 +711,33 @@ export default function ProjectTrackingPage() {
           body: JSON.stringify({
             field: editingCell.field,
             value: editingValue,
+            expectedValue,
             actorRole: userRole,
             actorUserId: currentActor.id,
           }),
-        },
-      );
+        });
 
-      const responseData = await response.json().catch(() => null);
+      let response = await save(editingOriginal);
+      let responseData = await response.json().catch(() => null);
+
+      // มีคนแก้ช่องนี้ไปก่อน — ให้เลือกว่าจะใช้ค่าไหน
+      while (responseData?.conflict) {
+        const current = String(responseData.current);
+        const overwrite = window.confirm(
+          `${responseData.error}\n\nตกลง = บันทึก "${editingValue}" ทับ\nยกเลิก = ใช้ค่าล่าสุด`,
+        );
+        if (!overwrite) {
+          handleUpdateField(
+            editingCell.projectId,
+            editingCell.field as keyof EnhancedProjectData,
+            current,
+          );
+          handleCancelEdit();
+          return;
+        }
+        response = await save(current);
+        responseData = await response.json().catch(() => null);
+      }
 
       if (!response.ok) {
         throw new Error(
@@ -1025,6 +1067,7 @@ export default function ProjectTrackingPage() {
       list: [...project._meetings],
       deanApprovalLink:
         project.docLink || project._meetingSummary?.dean?.approvalLink || "",
+      base: meetingBase(project._meetings, project.docLink),
     });
   };
 
@@ -1094,27 +1137,20 @@ export default function ProjectTrackingPage() {
       };
 
       try {
-        const response = await fetch(
-          `/api/overviews/${editingMeetings.projectId}/meetings`,
+        const result = await saveMeetings(
+          editingMeetings.projectId,
           {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              meetings: editingMeetings.list,
-              deanApprovalLink: editingMeetings.deanApprovalLink,
-              actorRole: userRole,
-              actorUserId: currentActor.id,
-            }),
+            meetings: editingMeetings.list,
+            deanApprovalLink: editingMeetings.deanApprovalLink,
+            actorRole: userRole,
+            actorUserId: currentActor.id,
           },
+          editingMeetings.base,
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to update meetings");
-        }
-
-        applyMeetingsToLocalState();
+        if (result === "saved") applyMeetingsToLocalState();
+        // เอา id และเวลาแก้ล่าสุดจาก server ไว้ใช้เทียบครั้งถัดไป
+        await refreshNow();
         setEditingMeetings(null);
       } catch (error) {
         console.error("Error saving meetings:", error);
@@ -1935,7 +1971,7 @@ export default function ProjectTrackingPage() {
                   variant="outline"
                   size="icon"
                   className="h-9 w-9"
-                  onClick={loadProjects}
+                  onClick={() => loadProjects(false)}
                   title="โหลดข้อมูลใหม่"
                 >
                   <RefreshCw size={15} />

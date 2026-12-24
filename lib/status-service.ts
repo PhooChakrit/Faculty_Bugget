@@ -1,6 +1,7 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { after } from "next/server";
 import { prisma } from "./prisma";
+import { Prisma } from "../app/generated/prisma/client";
 import type {
   ClosureRole,
   EmailDeliveryStatus,
@@ -117,6 +118,27 @@ function secondReviewerEmails(): string[] {
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/** สถานะโครงการเปลี่ยนไปแล้วระหว่างที่กำลังตรวจเงื่อนไข */
+class StatusChangedError extends Error {}
+
+/**
+ * P2034 = ฐานข้อมูลยกเลิก transaction เพราะชนกับอีก transaction → ลองใหม่
+ * รอบใหม่จะอ่านค่าล่าสุดเสมอ จึงรู้เองว่าสถานะถูกเปลี่ยนไปก่อนหรือไม่
+ */
+async function retryOnWriteConflict<T>(run: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await run();
+    } catch (error) {
+      const isWriteConflict =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2034";
+      if (!isWriteConflict || attempt >= 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 30));
+    }
+  }
 }
 
 export class StatusTransitionService {
@@ -344,6 +366,12 @@ export class StatusTransitionService {
     error?: string;
     statusRecord?: { id: string; statusCode: StatusCode };
   }> {
+    // สถานะที่ใช้ตรวจเงื่อนไข — ถ้าเปลี่ยนไปก่อนบันทึก แปลว่ามีคนกดตัดหน้า
+    const before = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { currentStatusId: true },
+    });
+
     // Validate transition
     const validation = await this.canTransition(projectId, toStatus);
     if (!validation.isValid) {
@@ -355,67 +383,73 @@ export class StatusTransitionService {
 
     // Execute transition in a transaction
     try {
-      const result = await prisma.$transaction(
-        async (tx) => {
-          // 1. Close current status record (set exitedAt)
-          const project = await tx.project.findUnique({
-            where: { id: projectId },
-            select: {
-              currentStatusId: true,
-              currentStatusCode: true,
-              projectCode: true,
-              submittedAt: true,
-            },
-          });
-
-          const shouldGenerateProjectCode =
-            (toStatus === "STATUS_6" || toStatus === "STATUS_7") &&
-            !project?.projectCode;
-          const generatedProjectCode = shouldGenerateProjectCode
-            ? await generateProjectId(tx)
-            : null;
-
-          if (project?.currentStatusId) {
-            await tx.projectStatusRecord.update({
-              where: { id: project.currentStatusId },
-              data: { exitedAt: new Date() },
+      const result = await retryOnWriteConflict(() =>
+        prisma.$transaction(
+          async (tx) => {
+            // 1. Close current status record (set exitedAt)
+            const project = await tx.project.findUnique({
+              where: { id: projectId },
+              select: {
+                currentStatusId: true,
+                currentStatusCode: true,
+                projectCode: true,
+                submittedAt: true,
+              },
             });
-          }
 
-          // 2. Create new status record
-          const newStatusRecord = await tx.projectStatusRecord.create({
-            data: {
-              projectId,
-              statusCode: toStatus,
-              statusLabel: statusLabels[toStatus], // Get label from constants
-              enteredAt: new Date(),
-              enteredBy: userId,
-              branchChoice,
-            },
-          });
+            if (project?.currentStatusId !== before?.currentStatusId) {
+              throw new StatusChangedError();
+            }
 
-          // 3. Update project's current status
-          await tx.project.update({
-            where: { id: projectId },
-            data: {
-              currentStatusCode: toStatus,
-              currentStatusId: newStatusRecord.id,
-              ...(generatedProjectCode && {
-                projectCode: generatedProjectCode,
-              }),
-              draftState: toStatus === "DRAFT" ? "DRAFT" : "SUBMITTED",
-              submittedAt:
-                toStatus === "DRAFT"
-                  ? null
-                  : (project?.submittedAt ?? new Date()),
-            },
-          });
+            const shouldGenerateProjectCode =
+              (toStatus === "STATUS_6" || toStatus === "STATUS_7") &&
+              !project?.projectCode;
+            const generatedProjectCode = shouldGenerateProjectCode
+              ? await generateProjectId(tx)
+              : null;
 
-          return newStatusRecord;
-        },
-        {
-          isolationLevel: "Serializable",
-        },
+            if (project?.currentStatusId) {
+              await tx.projectStatusRecord.update({
+                where: { id: project.currentStatusId },
+                data: { exitedAt: new Date() },
+              });
+            }
+
+            // 2. Create new status record
+            const newStatusRecord = await tx.projectStatusRecord.create({
+              data: {
+                projectId,
+                statusCode: toStatus,
+                statusLabel: statusLabels[toStatus], // Get label from constants
+                enteredAt: new Date(),
+                enteredBy: userId,
+                branchChoice,
+              },
+            });
+
+            // 3. Update project's current status
+            await tx.project.update({
+              where: { id: projectId },
+              data: {
+                currentStatusCode: toStatus,
+                currentStatusId: newStatusRecord.id,
+                ...(generatedProjectCode && {
+                  projectCode: generatedProjectCode,
+                }),
+                draftState: toStatus === "DRAFT" ? "DRAFT" : "SUBMITTED",
+                submittedAt:
+                  toStatus === "DRAFT"
+                    ? null
+                    : (project?.submittedAt ?? new Date()),
+              },
+            });
+
+            return newStatusRecord;
+          },
+          {
+            isolationLevel: "Serializable",
+          },
+        ),
       );
 
       await this.notifyOnStatusEntered(projectId, toStatus);
@@ -428,6 +462,13 @@ export class StatusTransitionService {
         },
       };
     } catch (error) {
+      if (error instanceof StatusChangedError) {
+        return {
+          success: false,
+          error:
+            "มีคนเปลี่ยนสถานะโครงการนี้ไปก่อนแล้ว กรุณาตรวจสอบสถานะล่าสุดแล้วลองใหม่",
+        };
+      }
       console.error("Status transition error:", error);
       return {
         success: false,
