@@ -57,6 +57,7 @@ export default function ProjectListPage() {
     canSwitchRole,
     ownsProject,
     canManage,
+    canSubmitProject,
   } = useCurrentActor();
 
   const router = useRouter();
@@ -215,13 +216,15 @@ export default function ProjectListPage() {
                 ))}
               </select>
             )}
-            <Button
-              onClick={() => router.push("/add-project")}
-              className="h-9 px-5 bg-indigo-600 hover:bg-indigo-700 transition-all font-medium"
-            >
-              <Plus className="mr-2" size={16} />
-              สร้างโครงการใหม่
-            </Button>
+            {canSubmitProject && (
+              <Button
+                onClick={() => router.push("/add-project")}
+                className="h-9 px-5 bg-indigo-600 hover:bg-indigo-700 transition-all font-medium"
+              >
+                <Plus className="mr-2" size={16} />
+                สร้างโครงการใหม่
+              </Button>
+            )}
             <SessionBadge me={me} />
           </div>
         </header>

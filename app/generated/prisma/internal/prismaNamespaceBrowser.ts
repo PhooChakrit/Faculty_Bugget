@@ -351,6 +351,9 @@ export type ProjectStatusActionLogScalarFieldEnum = (typeof ProjectStatusActionL
 
 export const BudgetRevisionScalarFieldEnum = {
   id: 'id',
+  type: 'type',
+  originalEndDate: 'originalEndDate',
+  proposedEndDate: 'proposedEndDate',
   projectId: 'projectId',
   status: 'status',
   originalBudgetSnapshot: 'originalBudgetSnapshot',

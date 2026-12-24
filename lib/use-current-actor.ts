@@ -7,6 +7,7 @@ import {
   type ProjectOwners,
 } from "@/lib/project-permissions";
 import {
+  isNonSubmittingRole,
   mockActorByRole,
   mockActors,
   type ActorRole,
@@ -110,6 +111,12 @@ export function useCurrentActor(initialRole: ActorRole = "USER") {
 
   return {
     ownsProject,
+    // รองคณบดี งานแผน งานคลัง กายภาพ ยื่นเสนอโครงการไม่ได้
+    canSubmitProject:
+      me !== null &&
+      (isRealSession
+        ? me.roles.includes("USER")
+        : !isNonSubmittingRole(effectiveRole)),
     canManage,
     role: effectiveRole,
     setRole,

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BudgetRevision
- * 
+ * คำขอแก้ไขโครงการที่กำลังดำเนินการ (ปรับปรุงงบประมาณ หรือขยายระยะเวลา)
  */
 export type BudgetRevisionModel = runtime.Types.Result.DefaultSelection<Prisma.$BudgetRevisionPayload>
 
@@ -26,6 +26,9 @@ export type AggregateBudgetRevision = {
 
 export type BudgetRevisionMinAggregateOutputType = {
   id: string | null
+  type: $Enums.ProjectRevisionType | null
+  originalEndDate: Date | null
+  proposedEndDate: Date | null
   projectId: string | null
   status: $Enums.BudgetRevisionStatus | null
   reason: string | null
@@ -52,6 +55,9 @@ export type BudgetRevisionMinAggregateOutputType = {
 
 export type BudgetRevisionMaxAggregateOutputType = {
   id: string | null
+  type: $Enums.ProjectRevisionType | null
+  originalEndDate: Date | null
+  proposedEndDate: Date | null
   projectId: string | null
   status: $Enums.BudgetRevisionStatus | null
   reason: string | null
@@ -78,6 +84,9 @@ export type BudgetRevisionMaxAggregateOutputType = {
 
 export type BudgetRevisionCountAggregateOutputType = {
   id: number
+  type: number
+  originalEndDate: number
+  proposedEndDate: number
   projectId: number
   status: number
   originalBudgetSnapshot: number
@@ -108,6 +117,9 @@ export type BudgetRevisionCountAggregateOutputType = {
 
 export type BudgetRevisionMinAggregateInputType = {
   id?: true
+  type?: true
+  originalEndDate?: true
+  proposedEndDate?: true
   projectId?: true
   status?: true
   reason?: true
@@ -134,6 +146,9 @@ export type BudgetRevisionMinAggregateInputType = {
 
 export type BudgetRevisionMaxAggregateInputType = {
   id?: true
+  type?: true
+  originalEndDate?: true
+  proposedEndDate?: true
   projectId?: true
   status?: true
   reason?: true
@@ -160,6 +175,9 @@ export type BudgetRevisionMaxAggregateInputType = {
 
 export type BudgetRevisionCountAggregateInputType = {
   id?: true
+  type?: true
+  originalEndDate?: true
+  proposedEndDate?: true
   projectId?: true
   status?: true
   originalBudgetSnapshot?: true
@@ -261,6 +279,9 @@ export type BudgetRevisionGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type BudgetRevisionGroupByOutputType = {
   id: string
+  type: $Enums.ProjectRevisionType
+  originalEndDate: Date | null
+  proposedEndDate: Date | null
   projectId: string
   status: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: runtime.JsonValue
@@ -310,6 +331,9 @@ export type BudgetRevisionWhereInput = {
   OR?: Prisma.BudgetRevisionWhereInput[]
   NOT?: Prisma.BudgetRevisionWhereInput | Prisma.BudgetRevisionWhereInput[]
   id?: Prisma.StringFilter<"BudgetRevision"> | string
+  type?: Prisma.EnumProjectRevisionTypeFilter<"BudgetRevision"> | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.DateTimeNullableFilter<"BudgetRevision"> | Date | string | null
+  proposedEndDate?: Prisma.DateTimeNullableFilter<"BudgetRevision"> | Date | string | null
   projectId?: Prisma.StringFilter<"BudgetRevision"> | string
   status?: Prisma.EnumBudgetRevisionStatusFilter<"BudgetRevision"> | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonFilter<"BudgetRevision">
@@ -344,6 +368,9 @@ export type BudgetRevisionWhereInput = {
 
 export type BudgetRevisionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  originalEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  proposedEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   originalBudgetSnapshot?: Prisma.SortOrder
@@ -381,6 +408,9 @@ export type BudgetRevisionWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.BudgetRevisionWhereInput | Prisma.BudgetRevisionWhereInput[]
   OR?: Prisma.BudgetRevisionWhereInput[]
   NOT?: Prisma.BudgetRevisionWhereInput | Prisma.BudgetRevisionWhereInput[]
+  type?: Prisma.EnumProjectRevisionTypeFilter<"BudgetRevision"> | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.DateTimeNullableFilter<"BudgetRevision"> | Date | string | null
+  proposedEndDate?: Prisma.DateTimeNullableFilter<"BudgetRevision"> | Date | string | null
   projectId?: Prisma.StringFilter<"BudgetRevision"> | string
   status?: Prisma.EnumBudgetRevisionStatusFilter<"BudgetRevision"> | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonFilter<"BudgetRevision">
@@ -415,6 +445,9 @@ export type BudgetRevisionWhereUniqueInput = Prisma.AtLeast<{
 
 export type BudgetRevisionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  originalEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  proposedEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   originalBudgetSnapshot?: Prisma.SortOrder
@@ -449,6 +482,9 @@ export type BudgetRevisionScalarWhereWithAggregatesInput = {
   OR?: Prisma.BudgetRevisionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.BudgetRevisionScalarWhereWithAggregatesInput | Prisma.BudgetRevisionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"BudgetRevision"> | string
+  type?: Prisma.EnumProjectRevisionTypeWithAggregatesFilter<"BudgetRevision"> | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"BudgetRevision"> | Date | string | null
+  proposedEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"BudgetRevision"> | Date | string | null
   projectId?: Prisma.StringWithAggregatesFilter<"BudgetRevision"> | string
   status?: Prisma.EnumBudgetRevisionStatusWithAggregatesFilter<"BudgetRevision"> | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonWithAggregatesFilter<"BudgetRevision">
@@ -477,6 +513,9 @@ export type BudgetRevisionScalarWhereWithAggregatesInput = {
 
 export type BudgetRevisionCreateInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -506,6 +545,9 @@ export type BudgetRevisionCreateInput = {
 
 export type BudgetRevisionUncheckedCreateInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -535,6 +577,9 @@ export type BudgetRevisionUncheckedCreateInput = {
 
 export type BudgetRevisionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -564,6 +609,9 @@ export type BudgetRevisionUpdateInput = {
 
 export type BudgetRevisionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -593,6 +641,9 @@ export type BudgetRevisionUncheckedUpdateInput = {
 
 export type BudgetRevisionCreateManyInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -621,6 +672,9 @@ export type BudgetRevisionCreateManyInput = {
 
 export type BudgetRevisionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -644,6 +698,9 @@ export type BudgetRevisionUpdateManyMutationInput = {
 
 export type BudgetRevisionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -682,6 +739,9 @@ export type BudgetRevisionOrderByRelationAggregateInput = {
 
 export type BudgetRevisionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  originalEndDate?: Prisma.SortOrder
+  proposedEndDate?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   originalBudgetSnapshot?: Prisma.SortOrder
@@ -710,6 +770,9 @@ export type BudgetRevisionCountOrderByAggregateInput = {
 
 export type BudgetRevisionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  originalEndDate?: Prisma.SortOrder
+  proposedEndDate?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
@@ -736,6 +799,9 @@ export type BudgetRevisionMaxOrderByAggregateInput = {
 
 export type BudgetRevisionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  originalEndDate?: Prisma.SortOrder
+  proposedEndDate?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   reason?: Prisma.SortOrder
@@ -975,6 +1041,10 @@ export type BudgetRevisionUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.BudgetRevisionScalarWhereInput | Prisma.BudgetRevisionScalarWhereInput[]
 }
 
+export type EnumProjectRevisionTypeFieldUpdateOperationsInput = {
+  set?: $Enums.ProjectRevisionType
+}
+
 export type EnumBudgetRevisionStatusFieldUpdateOperationsInput = {
   set?: $Enums.BudgetRevisionStatus
 }
@@ -999,6 +1069,9 @@ export type BudgetRevisionUpdateOneRequiredWithoutActionLogsNestedInput = {
 
 export type BudgetRevisionCreateWithoutCreatorInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1027,6 +1100,9 @@ export type BudgetRevisionCreateWithoutCreatorInput = {
 
 export type BudgetRevisionUncheckedCreateWithoutCreatorInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1065,6 +1141,9 @@ export type BudgetRevisionCreateManyCreatorInputEnvelope = {
 
 export type BudgetRevisionCreateWithoutReviewerInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1093,6 +1172,9 @@ export type BudgetRevisionCreateWithoutReviewerInput = {
 
 export type BudgetRevisionUncheckedCreateWithoutReviewerInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1131,6 +1213,9 @@ export type BudgetRevisionCreateManyReviewerInputEnvelope = {
 
 export type BudgetRevisionCreateWithoutApproverInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1159,6 +1244,9 @@ export type BudgetRevisionCreateWithoutApproverInput = {
 
 export type BudgetRevisionUncheckedCreateWithoutApproverInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1197,6 +1285,9 @@ export type BudgetRevisionCreateManyApproverInputEnvelope = {
 
 export type BudgetRevisionCreateWithoutApplierInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1225,6 +1316,9 @@ export type BudgetRevisionCreateWithoutApplierInput = {
 
 export type BudgetRevisionUncheckedCreateWithoutApplierInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1282,6 +1376,9 @@ export type BudgetRevisionScalarWhereInput = {
   OR?: Prisma.BudgetRevisionScalarWhereInput[]
   NOT?: Prisma.BudgetRevisionScalarWhereInput | Prisma.BudgetRevisionScalarWhereInput[]
   id?: Prisma.StringFilter<"BudgetRevision"> | string
+  type?: Prisma.EnumProjectRevisionTypeFilter<"BudgetRevision"> | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.DateTimeNullableFilter<"BudgetRevision"> | Date | string | null
+  proposedEndDate?: Prisma.DateTimeNullableFilter<"BudgetRevision"> | Date | string | null
   projectId?: Prisma.StringFilter<"BudgetRevision"> | string
   status?: Prisma.EnumBudgetRevisionStatusFilter<"BudgetRevision"> | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonFilter<"BudgetRevision">
@@ -1358,6 +1455,9 @@ export type BudgetRevisionUpdateManyWithWhereWithoutApplierInput = {
 
 export type BudgetRevisionCreateWithoutProjectInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1386,6 +1486,9 @@ export type BudgetRevisionCreateWithoutProjectInput = {
 
 export type BudgetRevisionUncheckedCreateWithoutProjectInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1440,6 +1543,9 @@ export type BudgetRevisionUpdateManyWithWhereWithoutProjectInput = {
 
 export type BudgetRevisionCreateWithoutActionLogsInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1468,6 +1574,9 @@ export type BudgetRevisionCreateWithoutActionLogsInput = {
 
 export type BudgetRevisionUncheckedCreateWithoutActionLogsInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1512,6 +1621,9 @@ export type BudgetRevisionUpdateToOneWithWhereWithoutActionLogsInput = {
 
 export type BudgetRevisionUpdateWithoutActionLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1540,6 +1652,9 @@ export type BudgetRevisionUpdateWithoutActionLogsInput = {
 
 export type BudgetRevisionUncheckedUpdateWithoutActionLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1568,6 +1683,9 @@ export type BudgetRevisionUncheckedUpdateWithoutActionLogsInput = {
 
 export type BudgetRevisionCreateManyCreatorInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1595,6 +1713,9 @@ export type BudgetRevisionCreateManyCreatorInput = {
 
 export type BudgetRevisionCreateManyReviewerInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1622,6 +1743,9 @@ export type BudgetRevisionCreateManyReviewerInput = {
 
 export type BudgetRevisionCreateManyApproverInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1649,6 +1773,9 @@ export type BudgetRevisionCreateManyApproverInput = {
 
 export type BudgetRevisionCreateManyApplierInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   projectId: string
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1676,6 +1803,9 @@ export type BudgetRevisionCreateManyApplierInput = {
 
 export type BudgetRevisionUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1704,6 +1834,9 @@ export type BudgetRevisionUpdateWithoutCreatorInput = {
 
 export type BudgetRevisionUncheckedUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1732,6 +1865,9 @@ export type BudgetRevisionUncheckedUpdateWithoutCreatorInput = {
 
 export type BudgetRevisionUncheckedUpdateManyWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1759,6 +1895,9 @@ export type BudgetRevisionUncheckedUpdateManyWithoutCreatorInput = {
 
 export type BudgetRevisionUpdateWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1787,6 +1926,9 @@ export type BudgetRevisionUpdateWithoutReviewerInput = {
 
 export type BudgetRevisionUncheckedUpdateWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1815,6 +1957,9 @@ export type BudgetRevisionUncheckedUpdateWithoutReviewerInput = {
 
 export type BudgetRevisionUncheckedUpdateManyWithoutReviewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1842,6 +1987,9 @@ export type BudgetRevisionUncheckedUpdateManyWithoutReviewerInput = {
 
 export type BudgetRevisionUpdateWithoutApproverInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1870,6 +2018,9 @@ export type BudgetRevisionUpdateWithoutApproverInput = {
 
 export type BudgetRevisionUncheckedUpdateWithoutApproverInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1898,6 +2049,9 @@ export type BudgetRevisionUncheckedUpdateWithoutApproverInput = {
 
 export type BudgetRevisionUncheckedUpdateManyWithoutApproverInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1925,6 +2079,9 @@ export type BudgetRevisionUncheckedUpdateManyWithoutApproverInput = {
 
 export type BudgetRevisionUpdateWithoutApplierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1953,6 +2110,9 @@ export type BudgetRevisionUpdateWithoutApplierInput = {
 
 export type BudgetRevisionUncheckedUpdateWithoutApplierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1981,6 +2141,9 @@ export type BudgetRevisionUncheckedUpdateWithoutApplierInput = {
 
 export type BudgetRevisionUncheckedUpdateManyWithoutApplierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -2008,6 +2171,9 @@ export type BudgetRevisionUncheckedUpdateManyWithoutApplierInput = {
 
 export type BudgetRevisionCreateManyProjectInput = {
   id?: string
+  type?: $Enums.ProjectRevisionType
+  originalEndDate?: Date | string | null
+  proposedEndDate?: Date | string | null
   status?: $Enums.BudgetRevisionStatus
   originalBudgetSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -2035,6 +2201,9 @@ export type BudgetRevisionCreateManyProjectInput = {
 
 export type BudgetRevisionUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -2063,6 +2232,9 @@ export type BudgetRevisionUpdateWithoutProjectInput = {
 
 export type BudgetRevisionUncheckedUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -2091,6 +2263,9 @@ export type BudgetRevisionUncheckedUpdateWithoutProjectInput = {
 
 export type BudgetRevisionUncheckedUpdateManyWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProjectRevisionTypeFieldUpdateOperationsInput | $Enums.ProjectRevisionType
+  originalEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposedEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBudgetRevisionStatusFieldUpdateOperationsInput | $Enums.BudgetRevisionStatus
   originalBudgetSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   proposedBudget?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -2149,6 +2324,9 @@ export type BudgetRevisionCountOutputTypeCountActionLogsArgs<ExtArgs extends run
 
 export type BudgetRevisionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  type?: boolean
+  originalEndDate?: boolean
+  proposedEndDate?: boolean
   projectId?: boolean
   status?: boolean
   originalBudgetSnapshot?: boolean
@@ -2184,6 +2362,9 @@ export type BudgetRevisionSelect<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type BudgetRevisionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  type?: boolean
+  originalEndDate?: boolean
+  proposedEndDate?: boolean
   projectId?: boolean
   status?: boolean
   originalBudgetSnapshot?: boolean
@@ -2217,6 +2398,9 @@ export type BudgetRevisionSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 
 export type BudgetRevisionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  type?: boolean
+  originalEndDate?: boolean
+  proposedEndDate?: boolean
   projectId?: boolean
   status?: boolean
   originalBudgetSnapshot?: boolean
@@ -2250,6 +2434,9 @@ export type BudgetRevisionSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 
 export type BudgetRevisionSelectScalar = {
   id?: boolean
+  type?: boolean
+  originalEndDate?: boolean
+  proposedEndDate?: boolean
   projectId?: boolean
   status?: boolean
   originalBudgetSnapshot?: boolean
@@ -2276,7 +2463,7 @@ export type BudgetRevisionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BudgetRevisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "status" | "originalBudgetSnapshot" | "proposedBudget" | "reason" | "closeAfterApproval" | "meetingNo" | "meetingDate" | "meetingNote" | "approvalRoute" | "deanApprovalFileName" | "deanApprovalFileUrl" | "affectsCostCenter" | "affectsVendor" | "createdBy" | "submittedAt" | "reviewedBy" | "reviewedAt" | "approvedBy" | "approvedAt" | "appliedBy" | "appliedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["budgetRevision"]>
+export type BudgetRevisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "originalEndDate" | "proposedEndDate" | "projectId" | "status" | "originalBudgetSnapshot" | "proposedBudget" | "reason" | "closeAfterApproval" | "meetingNo" | "meetingDate" | "meetingNote" | "approvalRoute" | "deanApprovalFileName" | "deanApprovalFileUrl" | "affectsCostCenter" | "affectsVendor" | "createdBy" | "submittedAt" | "reviewedBy" | "reviewedAt" | "approvedBy" | "approvedAt" | "appliedBy" | "appliedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["budgetRevision"]>
 export type BudgetRevisionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2313,6 +2500,9 @@ export type $BudgetRevisionPayload<ExtArgs extends runtime.Types.Extensions.Inte
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    type: $Enums.ProjectRevisionType
+    originalEndDate: Date | null
+    proposedEndDate: Date | null
     projectId: string
     status: $Enums.BudgetRevisionStatus
     originalBudgetSnapshot: runtime.JsonValue
@@ -2767,6 +2957,9 @@ export interface Prisma__BudgetRevisionClient<T, Null = never, ExtArgs extends r
  */
 export interface BudgetRevisionFieldRefs {
   readonly id: Prisma.FieldRef<"BudgetRevision", 'String'>
+  readonly type: Prisma.FieldRef<"BudgetRevision", 'ProjectRevisionType'>
+  readonly originalEndDate: Prisma.FieldRef<"BudgetRevision", 'DateTime'>
+  readonly proposedEndDate: Prisma.FieldRef<"BudgetRevision", 'DateTime'>
   readonly projectId: Prisma.FieldRef<"BudgetRevision", 'String'>
   readonly status: Prisma.FieldRef<"BudgetRevision", 'BudgetRevisionStatus'>
   readonly originalBudgetSnapshot: Prisma.FieldRef<"BudgetRevision", 'Json'>

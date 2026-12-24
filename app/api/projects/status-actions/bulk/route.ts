@@ -18,9 +18,9 @@ export async function POST(request: NextRequest) {
   try {
     const payload = bulkStatusActionSchema.parse(await request.json());
 
-    if (payload.actorRole !== "หัวหน้าฝ่ายวิจัย") {
+    if (payload.actorRole !== "รองคณบดีฝ่ายวิจัย") {
       return Response.json(
-        { error: "action นี้ต้องใช้ role หัวหน้าฝ่ายวิจัย" },
+        { error: "action นี้ต้องใช้ role รองคณบดีฝ่ายวิจัย" },
         { status: 403 },
       );
     }

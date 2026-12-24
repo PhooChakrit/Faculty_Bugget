@@ -59,8 +59,8 @@ const requiredRoleByAction: Record<
   DEPT_APPROVE: "ภาควิชาวิทยาศาสตร์",
   MARK_INTERNAL_REVIEW_CHECKED: "งานวิจัย",
   COMPLETE_RESEARCH_REVIEW: "งานวิจัย",
-  RETURN_FOR_REVISION: "หัวหน้าฝ่ายวิจัย",
-  APPROVE_TO_BOARD: "หัวหน้าฝ่ายวิจัย",
+  RETURN_FOR_REVISION: "รองคณบดีฝ่ายวิจัย",
+  APPROVE_TO_BOARD: "รองคณบดีฝ่ายวิจัย",
   BOARD_APPROVE_TO_WAITING_RELEASE: "งานวิจัย",
   DEAN_APPROVE_TO_WAITING_RELEASE: "งานวิจัย",
   RELEASE_BOARD_PROJECT: "งานวิจัย",
@@ -155,6 +155,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
           },
         }),
       ]);
+
+      await statusService.notifyEvent(id, "AWAIT_SECOND_REVIEW", {
+        excludeEmail: actorUser.email,
+      });
 
       return successResponse({
         success: true,

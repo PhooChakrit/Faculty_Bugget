@@ -156,6 +156,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         }),
       ]);
 
+      if (shouldMarkChecked) {
+        await statusService.notifyEvent(id, "AWAIT_SECOND_REVIEW", {
+          excludeEmail: actorUser.email,
+        });
+      }
+
       return successResponse({
         success: true,
         reviewChecked: updatedStatus.notes?.includes(
@@ -268,7 +274,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
             : isApproveRecall
               ? actorRole === "งานวิจัย"
               : isResearchHeadApproval
-                ? actorRole === "หัวหน้าฝ่ายวิจัย"
+                ? actorRole === "รองคณบดีฝ่ายวิจัย"
                 : actorRole === "งานวิจัย";
 
         if (!canEditStatus) {

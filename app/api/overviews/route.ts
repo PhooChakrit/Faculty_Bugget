@@ -5,6 +5,11 @@ import { listOverviewsQuerySchema } from "./schema";
 import { Prisma, ProjectStatus } from "@/app/generated/prisma/client";
 import { actorRoles, mockActorByRole, type ActorRole } from "@/lib/mock-actors";
 import { allowMockDepartmentHead } from "@/lib/session-token";
+import {
+  REVISION_STATUS_LABELS,
+  REVISION_STEPS,
+  type RevisionStatus,
+} from "@/lib/project-revision";
 import { formatStatusDisplay } from "@/lib/status-constants";
 
 const INTERNAL_REVIEW_CHECKED_NOTE = "INTERNAL_REVIEW_CHECKED";
@@ -107,7 +112,7 @@ function getNextWorkInfo({
   physicalComplete,
   financeComplete,
   hasPhysicalData,
-  hasActiveBudgetRevision,
+  activeRevisionStatus,
 }: {
   statusCode: string | null | undefined;
   hasVendor: boolean;
@@ -118,7 +123,7 @@ function getNextWorkInfo({
   physicalComplete: boolean;
   financeComplete: boolean;
   hasPhysicalData: boolean;
-  hasActiveBudgetRevision: boolean;
+  activeRevisionStatus: RevisionStatus | null;
 }): { label: string; needsActionBy: ActorRole[] } {
   if (statusCode === "DRAFT" || statusCode === "RECALL") {
     return {
@@ -140,8 +145,8 @@ function getNextWorkInfo({
   }
   if (statusCode === "STATUS_2") {
     return {
-      label: "รอหัวหน้าฝ่ายวิจัยพิจารณา",
-      needsActionBy: ["หัวหน้าฝ่ายวิจัย"],
+      label: "รอรองคณบดีฝ่ายวิจัยพิจารณา",
+      needsActionBy: ["รองคณบดีฝ่ายวิจัย"],
     };
   }
   if (statusCode === "STATUS_3") {
@@ -174,10 +179,12 @@ function getNextWorkInfo({
     };
   }
   if (statusCode === "STATUS_6" || statusCode === "STATUS_7") {
-    if (hasActiveBudgetRevision) {
+    const revisionStep =
+      activeRevisionStatus && REVISION_STEPS[activeRevisionStatus];
+    if (revisionStep) {
       return {
-        label: "มีคำขอแก้ไขงบประมาณ",
-        needsActionBy: ["งานวิจัย"],
+        label: `คำขอแก้ไขโครงการ: ${REVISION_STATUS_LABELS[activeRevisionStatus]}`,
+        needsActionBy: [revisionStep.role],
       };
     }
 
@@ -214,7 +221,6 @@ function getNextWorkInfo({
 function buildRolePriority(
   statusCode: string | null | undefined,
   needsActionBy: ActorRole[],
-  activeBudgetRevisionStatus: string | null | undefined,
 ): Record<ActorRole, number> {
   const priorities = actorRoles.reduce(
     (acc, role) => {
@@ -228,28 +234,12 @@ function buildRolePriority(
   if (statusCode === "STATUS_1" || statusCode === "STATUS_3") {
     priorities["งานวิจัย"] = 0;
   }
-  if (statusCode === "STATUS_2") priorities["หัวหน้าฝ่ายวิจัย"] = 0;
+  if (statusCode === "STATUS_2") priorities["รองคณบดีฝ่ายวิจัย"] = 0;
   if (statusCode === "STATUS_4" || statusCode === "STATUS_5") {
     priorities["งานวิจัย"] = Math.min(priorities["งานวิจัย"], 1);
   }
   if (statusCode === "STATUS_6" || statusCode === "STATUS_7") {
     priorities.USER = Math.min(priorities.USER, 1);
-  }
-
-  if (activeBudgetRevisionStatus) {
-    if (activeBudgetRevisionStatus === "BR_SUBMITTED") {
-      priorities["งานวิจัย"] = 0;
-    } else if (activeBudgetRevisionStatus === "BR_RESEARCH_CHECKED") {
-      priorities["หัวหน้าฝ่ายวิจัย"] = 0;
-    } else if (
-      activeBudgetRevisionStatus === "BR_WAITING_MEETING" ||
-      activeBudgetRevisionStatus === "BR_BOARD_APPROVED" ||
-      activeBudgetRevisionStatus === "BR_DEAN_APPROVED"
-    ) {
-      priorities["งานวิจัย"] = 0;
-    } else if (activeBudgetRevisionStatus === "BR_DRAFT") {
-      priorities.USER = 0;
-    }
   }
 
   return priorities;
@@ -439,12 +429,11 @@ export async function GET(request: NextRequest) {
         physicalComplete: !!physicalCompletion?.isComplete,
         financeComplete: !!financeCompletion?.isComplete,
         hasPhysicalData,
-        hasActiveBudgetRevision: Boolean(activeBudgetRevision),
+        activeRevisionStatus: activeBudgetRevision?.status ?? null,
       });
       const rolePriority = buildRolePriority(
         project.currentStatusCode,
         nextWork.needsActionBy,
-        activeBudgetRevision?.status,
       );
       const routeType = getRouteType(project.currentStatusCode);
 
@@ -594,6 +583,7 @@ export async function GET(request: NextRequest) {
         _activeBudgetRevision: activeBudgetRevision
           ? {
               id: activeBudgetRevision.id,
+              type: activeBudgetRevision.type,
               status: activeBudgetRevision.status,
               reason: activeBudgetRevision.reason,
               closeAfterApproval: activeBudgetRevision.closeAfterApproval,

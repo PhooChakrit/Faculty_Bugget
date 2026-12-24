@@ -80,9 +80,18 @@ export const ClosureRole = {
 export type ClosureRole = (typeof ClosureRole)[keyof typeof ClosureRole]
 
 
+export const ProjectRevisionType = {
+  BUDGET: 'BUDGET',
+  EXTENSION: 'EXTENSION'
+} as const
+
+export type ProjectRevisionType = (typeof ProjectRevisionType)[keyof typeof ProjectRevisionType]
+
+
 export const BudgetRevisionStatus = {
   BR_DRAFT: 'BR_DRAFT',
   BR_SUBMITTED: 'BR_SUBMITTED',
+  BR_DEPT_APPROVED: 'BR_DEPT_APPROVED',
   BR_RESEARCH_CHECKED: 'BR_RESEARCH_CHECKED',
   BR_WAITING_MEETING: 'BR_WAITING_MEETING',
   BR_BOARD_APPROVED: 'BR_BOARD_APPROVED',

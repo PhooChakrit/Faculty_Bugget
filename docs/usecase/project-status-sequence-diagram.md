@@ -8,7 +8,7 @@
 flowchart LR
     D["DRAFT<br/>เจ้าของโครงการจัดทำ"] --> S0["STATUS_0<br/>เสนอหัวหน้าภาค"]
     S0 --> S1["STATUS_1<br/>งานวิจัยตรวจสอบ"]
-    S1 --> S2["STATUS_2<br/>หัวหน้าฝ่ายวิจัยพิจารณา"]
+    S1 --> S2["STATUS_2<br/>รองคณบดีฝ่ายวิจัยพิจารณา"]
     S2 --> S1
     S2 --> S3["STATUS_3<br/>รอ/เสนอเข้าที่ประชุม"]
     S3 -->|"ผ่านมติคณะกรรมการฯ"| S4["STATUS_4<br/>รอข้อมูลหลังมติ"]
@@ -26,7 +26,7 @@ sequenceDiagram
     participant Owner as เจ้าของโครงการ
     participant DeptHead as หัวหน้าภาควิชา
     participant Research as งานวิจัย
-    participant ResearchHead as หัวหน้าฝ่ายวิจัย
+    participant ResearchHead as รองคณบดีฝ่ายวิจัย
     participant Plan as งานแผน
     participant Finance as งานคลัง
     participant Physical as กายภาพ
@@ -60,13 +60,13 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    BR0["BR_DRAFT<br/>เจ้าของกรอกคำขอ"] --> BR1["BR_SUBMITTED<br/>งานวิจัยตรวจ"]
-    BR1 --> BR2["BR_RESEARCH_CHECKED<br/>หัวหน้าฝ่ายวิจัยพิจารณา"]
-    BR2 --> BR3["BR_WAITING_MEETING<br/>รอมติแก้งบ"]
-    BR3 -->|"ผ่านมติแก้งบตามเกณฑ์"| BR4["BR_BOARD_APPROVED<br/>รอ apply"]
-    BR3 -->|"ผ่านมติแก้งบแบบอนุมัติพิเศษ"| BR5["BR_DEAN_APPROVED<br/>รอ apply"]
-    BR4 --> BR6["BR_APPLIED<br/>อัปเดตงบหลัก"]
-    BR5 --> BR6
+    BR0["เจ้าของยื่นคำขอปรับงบ/ขยายเวลา"] --> BR1["BR_SUBMITTED<br/>หัวหน้าภาคพิจารณา"]
+    BR1 --> BR2["BR_DEPT_APPROVED<br/>งานวิจัยตรวจ"]
+    BR2 --> BR3["BR_RESEARCH_CHECKED<br/>รองคณบดีฝ่ายวิจัยพิจารณา"]
+    BR3 --> BR4["BR_WAITING_MEETING<br/>งานวิจัยบันทึกมติ"]
+    BR4 --> BR5["BR_APPLIED<br/>ปรับข้อมูลโครงการ"]
+    BR1 & BR2 & BR3 & BR4 -->|"ส่งกลับแก้ไข"| BR6["BR_DRAFT"]
+    BR6 -->|"ยื่นใหม่"| BR1
 ```
 
 เมื่อ apply สายอนุมัติพิเศษ หาก project เดิมอยู่ `STATUS_6` ให้เปลี่ยนเป็น `STATUS_7`; หากเป็นสายตามเกณฑ์ ให้ project คง route เดิม

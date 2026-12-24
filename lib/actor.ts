@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { ensureMockActor } from "@/lib/ensure-mock-actor";
-import { actorRoles, isActorRole, type ActorRole } from "@/lib/mock-actors";
+import {
+  actorRoles,
+  isActorRole,
+  isNonSubmittingRole,
+  type ActorRole,
+} from "@/lib/mock-actors";
 import { canManageProject, isProjectOwner } from "@/lib/project-permissions";
 import { getSession, isAuthRequired, type SessionData } from "@/lib/session";
 
@@ -36,7 +41,10 @@ export type ResolvedActor = {
   mode: "legacy" | "dev" | "session";
 };
 
-/** บทบาททั้งหมดของผู้ใช้จริง (USER มีเสมอ) เรียงตามลำดับใน actorRoles */
+/**
+ * บทบาททั้งหมดของผู้ใช้จริง เรียงตามลำดับใน actorRoles
+ * ทุกคนมี USER ยกเว้นรองคณบดีฝ่ายวิจัย งานแผน งานคลัง และกายภาพ (ยื่นโครงการไม่ได้)
+ */
 export async function getUserRoles(userId: string): Promise<ActorRole[]> {
   const [assignments, headCount] = await Promise.all([
     prisma.userRoleAssignment.findMany({
@@ -51,6 +59,7 @@ export async function getUserRoles(userId: string): Promise<ActorRole[]> {
     if (isActorRole(role)) roles.add(role);
   }
   if (headCount > 0) roles.add(DEPARTMENT_HEAD_ROLE);
+  if ([...roles].some(isNonSubmittingRole)) roles.delete("USER");
 
   return actorRoles.filter((r) => roles.has(r));
 }
@@ -126,7 +135,11 @@ export async function resolveProjectOwnerId(
   if (!isAuthRequired()) return claimedLeaderId;
   const session = await getSession();
   if (!session) throw new ActorError(401, "กรุณาเข้าสู่ระบบ");
-  return session.dev ? claimedLeaderId : session.userId;
+  if (session.dev) return claimedLeaderId;
+  if (!(await getUserRoles(session.userId)).includes("USER")) {
+    throw new ActorError(403, "บทบาทของคุณไม่สามารถยื่นเสนอโครงการได้");
+  }
+  return session.userId;
 }
 
 /**

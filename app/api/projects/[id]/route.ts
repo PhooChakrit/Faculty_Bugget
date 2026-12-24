@@ -52,13 +52,13 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
           },
         },
         budgetRevisions: {
-          where: {
-            status: {
-              notIn: ["BR_APPLIED", "BR_REJECTED", "BR_CANCELLED"],
+          orderBy: { createdAt: "desc" },
+          include: {
+            actionLogs: {
+              orderBy: { createdAt: "asc" },
+              include: { actorUser: { select: { name: true } } },
             },
           },
-          orderBy: { createdAt: "desc" },
-          take: 1,
         },
       },
     });
