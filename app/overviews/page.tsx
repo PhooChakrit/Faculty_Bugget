@@ -36,6 +36,7 @@ import {
   type RevisionType,
 } from "@/lib/project-revision";
 import { useCurrentActor } from "@/lib/use-current-actor";
+import { canRecordMeeting, pickMeeting } from "@/lib/meeting-rules";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 import {
   meetingBase,
@@ -863,6 +864,7 @@ export default function ProjectTrackingPage() {
   };
 
   const handleDeleteCostCenterFile = async (project: EnhancedProjectData) => {
+    if (!window.confirm("ลบไฟล์ศูนย์ต้นทุนของโครงการนี้ใช่หรือไม่")) return;
     setSavingCostCenterFileProjectId(project.id);
     try {
       const response = await fetch(
@@ -1012,6 +1014,7 @@ export default function ProjectTrackingPage() {
     project: EnhancedProjectData,
     kind: PhysicalFileKind,
   ) => {
+    if (!window.confirm("ลบไฟล์ข้อมูลกายภาพนี้ใช่หรือไม่")) return;
     const config = physicalFileConfig[kind];
     const actionKey = `${project.id}-${kind}`;
     setSavingPhysicalFileKey(actionKey);
@@ -1098,8 +1101,8 @@ export default function ProjectTrackingPage() {
         return;
       }
 
-      const nextBoard = editingMeetings.list.find((m) => m.type === "BOARD");
-      const nextDean = editingMeetings.list.find((m) => m.type === "DEAN");
+      const nextBoard = pickMeeting(editingMeetings.list, "BOARD");
+      const nextDean = pickMeeting(editingMeetings.list, "DEAN");
       const applyMeetingsToLocalState = () => {
         updateLocalProject(editingMeetings.projectId, (project) =>
           recalcReleaseState({
@@ -1155,7 +1158,9 @@ export default function ProjectTrackingPage() {
       } catch (error) {
         console.error("Error saving meetings:", error);
         alert(
-          "เกิดข้อผิดพลาดในการบันทึกข้อมูลมติที่ประชุม กรุณาลองใหม่อีกครั้ง",
+          error instanceof Error
+            ? error.message
+            : "เกิดข้อผิดพลาดในการบันทึกข้อมูลมติที่ประชุม กรุณาลองใหม่อีกครั้ง",
         );
       }
     }
@@ -1352,7 +1357,10 @@ export default function ProjectTrackingPage() {
 
     // 2. Special Case: Purpose Column (Display from latest meeting)
     if (col.key === "purpose") {
-      const canEditAny = hasPermission("_meetings");
+      const canEditAny =
+        hasPermission("_meetings") &&
+        (canRecordMeeting("BOARD", project._currentStatusCode) ||
+          canRecordMeeting("DEAN", project._currentStatusCode));
       const latestMeeting =
         project._meetings.length > 0
           ? project._meetings[project._meetings.length - 1]
@@ -1389,7 +1397,10 @@ export default function ProjectTrackingPage() {
         "deanDecisionDate",
       ].includes(col.key)
     ) {
-      const canEditAny = hasPermission("_meetings");
+      const canEditAny =
+        hasPermission("_meetings") &&
+        (canRecordMeeting("BOARD", project._currentStatusCode) ||
+          canRecordMeeting("DEAN", project._currentStatusCode));
       const summary =
         col.key === "boardMeetingNo" || col.key === "boardMeetingDate"
           ? project._meetingSummary?.board
@@ -1863,16 +1874,21 @@ export default function ProjectTrackingPage() {
   };
 
   const getEditingMeeting = (type: "BOARD" | "DEAN") =>
-    editingMeetings?.list.find((meeting) => meeting.type === type);
+    editingMeetings ? pickMeeting(editingMeetings.list, type) : undefined;
+
+  const canEditMeetingType = (type: "BOARD" | "DEAN", projectId: string) =>
+    hasPermission("_meetings") &&
+    canRecordMeeting(
+      type,
+      projects.find((p) => p.id === projectId)?._currentStatusCode,
+    );
 
   const updateEditingMeeting = (
     type: "BOARD" | "DEAN",
     patch: Partial<MeetingRecord>,
   ) => {
     if (!editingMeetings) return;
-    const existing = editingMeetings.list.find(
-      (meeting) => meeting.type === type,
-    );
+    const existing = getEditingMeeting(type);
     const nextMeeting: MeetingRecord = {
       // มีมติได้ประเภทละรายการเดียว — id ชั่วคราวแค่ต้องขึ้นต้นด้วย "new-"
       id: existing?.id || `new-${type.toLowerCase()}`,
@@ -1885,7 +1901,7 @@ export default function ProjectTrackingPage() {
     };
     const nextList = existing
       ? editingMeetings.list.map((meeting) =>
-          meeting.type === type ? nextMeeting : meeting,
+          meeting === existing ? nextMeeting : meeting,
         )
       : [...editingMeetings.list, nextMeeting];
     setEditingMeetings({ ...editingMeetings, list: nextList });
@@ -2269,7 +2285,10 @@ export default function ProjectTrackingPage() {
 
                 {(() => {
                   const currentMeeting = getEditingMeeting(activeMeetingTab);
-                  const canEditAny = hasPermission("_meetings");
+                  const canEditAny = canEditMeetingType(
+                    activeMeetingTab,
+                    editingMeetings.projectId,
+                  );
                   const title =
                     activeMeetingTab === "BOARD"
                       ? "มติที่ประชุมคณะกรรมการการบริหารคณะวิทยาศาสตร์"
@@ -2281,6 +2300,13 @@ export default function ProjectTrackingPage() {
                         <div className="text-sm font-semibold text-slate-700">
                           {title}
                         </div>
+                        {hasPermission("_meetings") && (
+                          <div className="text-xs text-amber-700">
+                            {activeMeetingTab === "BOARD"
+                              ? "บันทึกมติคณะกรรมการฯ ได้เมื่อโครงการอยู่สถานะ 3 ถึง 7"
+                              : "บันทึกมติคณบดีได้เมื่อโครงการอยู่สถานะ 4 ถึง 7"}
+                          </div>
+                        )}
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                           <div className="rounded border border-slate-200 bg-slate-50 p-3">
                             <div className="text-xs text-slate-500">
@@ -2429,7 +2455,8 @@ export default function ProjectTrackingPage() {
               </div>
 
               <div className="p-2 md:p-3 border-t bg-slate-50 flex flex-col sm:flex-row justify-end gap-2 rounded-b-xl">
-                {hasPermission("_meetings") ? (
+                {canEditMeetingType("BOARD", editingMeetings.projectId) ||
+                canEditMeetingType("DEAN", editingMeetings.projectId) ? (
                   <>
                     <Button
                       variant="outline"

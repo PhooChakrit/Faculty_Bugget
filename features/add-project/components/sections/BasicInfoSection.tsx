@@ -83,7 +83,9 @@ export function BasicInfoSection({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="leaderPosition">ตำแหน่ง</Label>
+            <Label htmlFor="leaderPosition">
+              ตำแหน่ง <span className="text-red-500">*</span>
+            </Label>
             <Input
               id="leaderPosition"
               name="leaderPosition"

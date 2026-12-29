@@ -1,4 +1,5 @@
 import React from "react";
+import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,6 +8,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { FormData, Notes, IncomeItem } from "../../types";
 import { InfoModal } from "@/components/InfoModal";
 import { MoneyInput } from "../MoneyInput";
+import type { FormDataSchemaType } from "../../project-sync";
 import { ExcelImportControl } from "@/features/view-project/components/ExcelImportControl";
 
 interface BudgetAndNotesSectionProps {
@@ -28,6 +30,13 @@ export function BudgetAndNotesSection({
   setNotes,
   projectId,
 }: BudgetAndNotesSectionProps) {
+  const {
+    formState: { errors },
+  } = useFormContext<FormDataSchemaType>();
+
+  const fieldError = (message: string | undefined) =>
+    message ? <p className="mt-1 text-xs text-red-500">{message}</p> : null;
+
   const toNum = (v: string | undefined) =>
     Number((v ?? "").replace(/,/g, "") || 0);
 
@@ -368,6 +377,9 @@ export function BudgetAndNotesSection({
                           )
                         }
                       />
+                      {fieldError(
+                        errors.incomeSupportItems?.[index]?.amount?.message,
+                      )}
                     </td>
                     <td className="p-3">
                       <Button
@@ -434,6 +446,10 @@ export function BudgetAndNotesSection({
                           )
                         }
                       />
+                      {fieldError(
+                        errors.incomeRegistrationItems?.[index]?.amount
+                          ?.message,
+                      )}
                     </td>
                     <td className="p-3">
                       <Button
@@ -451,101 +467,110 @@ export function BudgetAndNotesSection({
                 ))}
 
                 {/* Custom Income Categories */}
-                {formData.customIncomeCategories?.map((category) => (
-                  <React.Fragment key={category.id}>
-                    <tr className="bg-gray-50 border-t">
-                      <td colSpan={3} className="p-3 font-medium text-gray-700">
-                        <div className="flex justify-between items-center gap-4">
-                          <Input
-                            placeholder="ระบุชื่อหัวข้อย่อย"
-                            value={category.categoryName}
-                            onChange={(e) =>
-                              updateCustomIncomeCategoryName(
-                                category.id,
-                                e.target.value,
-                              )
-                            }
-                            className="max-w-md bg-white border-blue-200 focus-visible:ring-blue-500"
-                          />
-                          <div className="flex gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => addCustomIncomeItem(category.id)}
-                            >
-                              <Plus className="w-4 h-4 mr-2" />
-                              เพิ่มรายการ
-                            </Button>
+                {formData.customIncomeCategories?.map(
+                  (category, categoryIndex) => (
+                    <React.Fragment key={category.id}>
+                      <tr className="bg-gray-50 border-t">
+                        <td
+                          colSpan={3}
+                          className="p-3 font-medium text-gray-700"
+                        >
+                          <div className="flex justify-between items-center gap-4">
+                            <Input
+                              placeholder="ระบุชื่อหัวข้อย่อย"
+                              value={category.categoryName}
+                              onChange={(e) =>
+                                updateCustomIncomeCategoryName(
+                                  category.id,
+                                  e.target.value,
+                                )
+                              }
+                              className="max-w-md bg-white border-blue-200 focus-visible:ring-blue-500"
+                            />
+                            <div className="flex gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => addCustomIncomeItem(category.id)}
+                              >
+                                <Plus className="w-4 h-4 mr-2" />
+                                เพิ่มรายการ
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  removeCustomIncomeCategory(category.id)
+                                }
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      {category.items.map((item, index) => (
+                        <tr key={item.id}>
+                          <td className="p-3 pl-6">
+                            <div className="flex items-center gap-3">
+                              <span className="text-muted-foreground w-6">
+                                {index + 1}.
+                              </span>
+                              <Input
+                                placeholder="ระบุรายละเอียด"
+                                value={item.name}
+                                onChange={(e) =>
+                                  updateCustomIncomeItem(
+                                    category.id,
+                                    item.id,
+                                    "name",
+                                    e.target.value,
+                                  )
+                                }
+                                className="flex-1"
+                              />
+                            </div>
+                          </td>
+                          <td className="p-3">
+                            <MoneyInput
+                              placeholder="0"
+                              value={item.amount}
+                              onChange={(e) =>
+                                updateCustomIncomeItem(
+                                  category.id,
+                                  item.id,
+                                  "amount",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                            {fieldError(
+                              errors.customIncomeCategories?.[categoryIndex]
+                                ?.items?.[index]?.amount?.message,
+                            )}
+                          </td>
+                          <td className="p-3">
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
                               onClick={() =>
-                                removeCustomIncomeCategory(category.id)
+                                removeCustomIncomeItem(category.id, item.id)
                               }
+                              disabled={category.items.length <= 1}
                               className="text-red-500 hover:text-red-700 hover:bg-red-50"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                    {category.items.map((item, index) => (
-                      <tr key={item.id}>
-                        <td className="p-3 pl-6">
-                          <div className="flex items-center gap-3">
-                            <span className="text-muted-foreground w-6">
-                              {index + 1}.
-                            </span>
-                            <Input
-                              placeholder="ระบุรายละเอียด"
-                              value={item.name}
-                              onChange={(e) =>
-                                updateCustomIncomeItem(
-                                  category.id,
-                                  item.id,
-                                  "name",
-                                  e.target.value,
-                                )
-                              }
-                              className="flex-1"
-                            />
-                          </div>
-                        </td>
-                        <td className="p-3">
-                          <MoneyInput
-                            placeholder="0"
-                            value={item.amount}
-                            onChange={(e) =>
-                              updateCustomIncomeItem(
-                                category.id,
-                                item.id,
-                                "amount",
-                                e.target.value,
-                              )
-                            }
-                          />
-                        </td>
-                        <td className="p-3">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() =>
-                              removeCustomIncomeItem(category.id, item.id)
-                            }
-                            disabled={category.items.length <= 1}
-                            className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </React.Fragment>
-                ))}
+                          </td>
+                        </tr>
+                      ))}
+                    </React.Fragment>
+                  ),
+                )}
 
                 {/* Button to add custom category */}
                 <tr>
@@ -604,6 +629,7 @@ export function BudgetAndNotesSection({
                       value={formData.expenseRemuneration}
                       onChange={handleChange}
                     />
+                    {fieldError(errors.expenseRemuneration?.message)}
                   </td>
                 </tr>
                 <tr>
@@ -615,6 +641,7 @@ export function BudgetAndNotesSection({
                       value={formData.expenseSupplies}
                       onChange={handleChange}
                     />
+                    {fieldError(errors.expenseSupplies?.message)}
                   </td>
                 </tr>
                 <tr>
@@ -626,6 +653,7 @@ export function BudgetAndNotesSection({
                       value={formData.expenseMaterials}
                       onChange={handleChange}
                     />
+                    {fieldError(errors.expenseMaterials?.message)}
                   </td>
                 </tr>
                 <tr>
@@ -647,6 +675,7 @@ export function BudgetAndNotesSection({
                       value={formData.expenseUtilities}
                       onChange={handleChange}
                     />
+                    {fieldError(errors.expenseUtilities?.message)}
                   </td>
                 </tr>
                 <tr>
@@ -668,6 +697,7 @@ export function BudgetAndNotesSection({
                       value={formData.expenseSubsidy}
                       onChange={handleChange}
                     />
+                    {fieldError(errors.expenseSubsidy?.message)}
                   </td>
                 </tr>
                 <tr>
@@ -689,6 +719,7 @@ export function BudgetAndNotesSection({
                       value={formData.expenseReserve}
                       onChange={handleChange}
                     />
+                    {fieldError(errors.expenseReserve?.message)}
                   </td>
                 </tr>
                 <tr className="bg-muted font-medium rounded-b-lg">

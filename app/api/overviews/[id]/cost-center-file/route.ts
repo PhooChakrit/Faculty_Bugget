@@ -5,6 +5,7 @@ import {
   handleApiError,
   successResponse,
 } from "@/lib/api-response";
+import { readUpload } from "@/lib/file-validation";
 import { resolveActor, actorErrorResponse } from "@/lib/actor";
 import { statusService } from "@/lib/status-service";
 
@@ -15,24 +16,7 @@ type RouteContext = {
 };
 
 const editableStatuses = ["STATUS_4", "STATUS_5", "STATUS_6", "STATUS_7"];
-const maxFileSize = 10 * 1024 * 1024;
-
-const allowedExtensions = /\.(xlsx|xls|csv|pdf)$/i;
-const allowedTypes = new Set([
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/vnd.ms-excel",
-  "text/csv",
-  "application/csv",
-  "application/pdf",
-  "application/octet-stream",
-]);
-
-function isAllowedFile(file: File) {
-  return (
-    allowedExtensions.test(file.name) &&
-    allowedTypes.has(file.type || "application/octet-stream")
-  );
-}
+const allowedExtensions = ["xlsx", "xls", "csv", "pdf"] as const;
 
 async function ensurePlanningActor(
   id: string,
@@ -99,16 +83,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return errorResponse("No file uploaded", 400);
     }
 
-    if (file.size > maxFileSize) {
-      return errorResponse("ไฟล์ต้องมีขนาดไม่เกิน 10 MB", 400);
+    const upload = await readUpload(file, allowedExtensions);
+    if (!upload.ok) {
+      return errorResponse(upload.error, 400);
     }
 
-    if (!isAllowedFile(file)) {
-      return errorResponse("รองรับเฉพาะไฟล์ .xlsx, .xls, .csv หรือ .pdf", 400);
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const { buffer } = upload;
 
     const [updatedProject] = await prisma.$transaction([
       prisma.project.update({
@@ -117,7 +97,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
           costCenter: file.name,
           costCenterFile: buffer,
           costCenterFileName: file.name,
-          costCenterFileType: file.type || "application/octet-stream",
+          costCenterFileType: upload.contentType,
           costCenterUploadedAt: new Date(),
         },
         select: {

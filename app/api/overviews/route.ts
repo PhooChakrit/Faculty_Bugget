@@ -4,6 +4,7 @@ import { successResponse, handleApiError } from "@/lib/api-response";
 import { listOverviewsQuerySchema } from "./schema";
 import { Prisma, ProjectStatus } from "@/app/generated/prisma/client";
 import { actorRoles, mockActorByRole, type ActorRole } from "@/lib/mock-actors";
+import { pickMeeting } from "@/lib/meeting-rules";
 import { allowMockDepartmentHead } from "@/lib/session-token";
 import {
   REVISION_STATUS_LABELS,
@@ -113,6 +114,7 @@ function getNextWorkInfo({
   financeComplete,
   hasPhysicalData,
   activeRevisionStatus,
+  internalReviewChecked,
 }: {
   statusCode: string | null | undefined;
   hasVendor: boolean;
@@ -124,6 +126,7 @@ function getNextWorkInfo({
   financeComplete: boolean;
   hasPhysicalData: boolean;
   activeRevisionStatus: RevisionStatus | null;
+  internalReviewChecked: boolean;
 }): { label: string; needsActionBy: ActorRole[] } {
   if (statusCode === "DRAFT" || statusCode === "RECALL") {
     return {
@@ -139,7 +142,9 @@ function getNextWorkInfo({
   }
   if (statusCode === "STATUS_1") {
     return {
-      label: "รอฝ่ายวิจัยตรวจสอบข้อมูล",
+      label: internalReviewChecked
+        ? "ตรวจสอบแล้ว รอส่งเสนอรองคณบดีฝ่ายวิจัย"
+        : "รอฝ่ายวิจัยตรวจสอบข้อมูล",
       needsActionBy: ["งานวิจัย"],
     };
   }
@@ -364,8 +369,8 @@ export async function GET(request: NextRequest) {
           : null;
 
       // Find board and dean meetings
-      const boardMeeting = project.meetings.find((m) => m.type === "BOARD");
-      const deanMeeting = project.meetings.find((m) => m.type === "DEAN");
+      const boardMeeting = pickMeeting(project.meetings, "BOARD");
+      const deanMeeting = pickMeeting(project.meetings, "DEAN");
       const researchCompletion = project.roleCompletions.find(
         (row) => row.role === "RESEARCH",
       );
@@ -430,6 +435,9 @@ export async function GET(request: NextRequest) {
         financeComplete: !!financeCompletion?.isComplete,
         hasPhysicalData,
         activeRevisionStatus: activeBudgetRevision?.status ?? null,
+        internalReviewChecked: Boolean(
+          project.currentStatus?.notes?.includes(INTERNAL_REVIEW_CHECKED_NOTE),
+        ),
       });
       const rolePriority = buildRolePriority(
         project.currentStatusCode,

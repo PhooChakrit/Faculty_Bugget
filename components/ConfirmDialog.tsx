@@ -20,7 +20,9 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   variant?: "default" | "destructive";
   loading?: boolean;
+  confirmDisabled?: boolean;
   onConfirm: () => void;
+  children?: React.ReactNode;
 }
 
 export function ConfirmDialog({
@@ -32,7 +34,9 @@ export function ConfirmDialog({
   cancelLabel = "ยกเลิก",
   variant = "default",
   loading = false,
+  confirmDisabled = false,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -41,6 +45,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
+        {children}
         <DialogFooter className="gap-2">
           <Button
             variant="outline"
@@ -49,7 +54,11 @@ export function ConfirmDialog({
           >
             {cancelLabel}
           </Button>
-          <Button variant={variant} onClick={onConfirm} disabled={loading}>
+          <Button
+            variant={variant}
+            onClick={onConfirm}
+            disabled={loading || confirmDisabled}
+          >
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {confirmLabel}
           </Button>

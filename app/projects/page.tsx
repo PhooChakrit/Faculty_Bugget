@@ -20,6 +20,7 @@ import { getStatusBadge } from "@/lib/status-constants";
 import { type ActorRole } from "@/lib/mock-actors";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { useCurrentActor } from "@/lib/use-current-actor";
+import { showEditButton } from "@/lib/project-permissions";
 import { SessionBadge } from "@/components/SessionBadge";
 
 // Matches API Response from /api/projects
@@ -66,8 +67,7 @@ export default function ProjectListPage() {
   // ปุ่ม "แก้ไขโครงการ" แสดงเมื่อ: ฝ่ายวิจัยเห็นได้ทุกโครงการ,
   // เจ้าของโครงการเห็นเฉพาะโครงการของตัวเองที่ถูกส่งกลับแก้ไข (RECALL)
   const canEditProject = (p: ProjectSummary) =>
-    userRole === "งานวิจัย" ||
-    (userRole === "USER" && p.currentStatusCode === "RECALL" && ownsProject(p));
+    showEditButton(userRole, p.currentStatusCode, ownsProject(p));
 
   const fetchProjects = async () => {
     try {
@@ -240,7 +240,7 @@ export default function ProjectListPage() {
         <div className="flex-1 overflow-auto bg-slate-100/50 p-4">
           <Card className="border-none shadow-lg overflow-hidden h-full flex flex-col bg-white rounded-lg">
             <div className="overflow-auto flex-1">
-              <table className="w-full table-fixed border-collapse text-left">
+              <table className="w-full min-w-[1150px] table-fixed border-collapse text-left">
                 <thead className="bg-slate-800 text-slate-200 sticky top-0 z-10 text-xs uppercase tracking-wider shadow-sm">
                   <tr>
                     <th className="p-3 font-semibold border-r border-slate-700/50 w-[50px] text-center">

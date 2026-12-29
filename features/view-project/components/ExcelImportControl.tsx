@@ -167,12 +167,16 @@ export function ExcelImportControl({
 
   const handleDelete = async () => {
     if (!projectId) return;
+    if (!window.confirm(`ลบไฟล์ "${existingFile?.name}" ใช่หรือไม่`)) return;
     setDeleting(true);
     try {
       await axios.delete(`/api/projects/${projectId}/import-excel`);
       setExistingFile(null);
-    } catch {
-      // silently ignore
+    } catch (err) {
+      alert(
+        (axios.isAxiosError(err) && err.response?.data?.error) ||
+          "ลบไฟล์ไม่สำเร็จ",
+      );
     } finally {
       setDeleting(false);
     }

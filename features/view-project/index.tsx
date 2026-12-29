@@ -15,12 +15,16 @@ import {
   Plus,
   Trash2,
   Upload,
+  Pencil,
 } from "lucide-react";
 import { Collaborator, FormData, Notes, Manager } from "../add-project/types";
 import { formatStatusDisplay } from "@/lib/status-constants";
 import { type ActorRole } from "@/lib/mock-actors";
 import { isActiveRevision } from "@/lib/project-revision";
 import { useCurrentActor } from "@/lib/use-current-actor";
+import { canRecordMeeting } from "@/lib/meeting-rules";
+import { RETURN_ACTIONS } from "@/lib/return-reason";
+import { showEditButton } from "@/lib/project-permissions";
 import { SessionBadge } from "@/components/SessionBadge";
 
 // Import Sections
@@ -474,6 +478,15 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
     statusCode,
   ]);
 
+  const [returnReason, setReturnReason] = useState("");
+  const needsReason = Boolean(
+    pendingAction && RETURN_ACTIONS.includes(pendingAction.action),
+  );
+  // เหตุผลที่ผูกกับสถานะปัจจุบัน — หายเองเมื่อโครงการเดินหน้าต่อ
+  const returnLog = projectData?.currentStatus?.actionLogs?.find(
+    (log) => RETURN_ACTIONS.includes(log.actionType) && log.note,
+  );
+
   const runStatusAction = async (action: WorkflowAction) => {
     if (!projectData) return;
     setSavingAction(action);
@@ -487,6 +500,9 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
             action,
             actorRole: userRole,
             actorUserId: currentActor.id,
+            note: RETURN_ACTIONS.includes(action)
+              ? returnReason.trim()
+              : undefined,
           }),
         },
       );
@@ -670,6 +686,20 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                   </div>
                 </div>
 
+                {returnLog && (
+                  <div className="w-full rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                    <div className="font-semibold">
+                      ถูกส่งกลับแก้ไขโดย {returnLog.actorRole}
+                      {returnLog.actorUser?.name
+                        ? ` (${returnLog.actorUser.name})`
+                        : ""}
+                    </div>
+                    <div className="mt-1 whitespace-pre-wrap">
+                      {returnLog.note}
+                    </div>
+                  </div>
+                )}
+
                 {statusCode === "STATUS_3" && userRole === "งานวิจัย" && (
                   <Button
                     onClick={() =>
@@ -708,6 +738,21 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                 )}
 
                 <div className="flex flex-wrap gap-2">
+                  {showEditButton(
+                    userRole,
+                    statusCode,
+                    ownsProject(projectData),
+                  ) && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        router.push(`/add-project?id=${projectData.id}`)
+                      }
+                    >
+                      <Pencil className="mr-2 h-4 w-4" />
+                      แก้ไขโครงการ
+                    </Button>
+                  )}
                   {workflowActions
                     .filter(
                       (action) =>
@@ -723,12 +768,13 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                           savingAction === action.action
                         }
                         title={action.reason}
-                        onClick={() =>
+                        onClick={() => {
+                          setReturnReason("");
                           setPendingAction({
                             action: action.action,
                             label: action.label,
-                          })
-                        }
+                          });
+                        }}
                       >
                         {savingAction === action.action && (
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -786,7 +832,15 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                             className="text-red-400 hover:text-red-600"
                             disabled={deletingReport}
                             title="ลบไฟล์รายงาน"
-                            onClick={deleteReportFile}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `ลบไฟล์ "${projectData.reportFileName}" ใช่หรือไม่`,
+                                )
+                              ) {
+                                deleteReportFile();
+                              }
+                            }}
                           >
                             {deletingReport ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -979,10 +1033,29 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
           pendingAction?.action === "CLOSE_PROJECT" ? "destructive" : "default"
         }
         loading={Boolean(savingAction)}
+        confirmDisabled={needsReason && !returnReason.trim()}
         onConfirm={() => {
           if (pendingAction) runStatusAction(pendingAction.action);
         }}
-      />
+      >
+        {needsReason && (
+          <div>
+            <label
+              htmlFor="returnReason"
+              className="mb-1 block text-sm font-medium"
+            >
+              เหตุผลที่ส่งกลับ <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              id="returnReason"
+              value={returnReason}
+              maxLength={5000}
+              onChange={(event) => setReturnReason(event.target.value)}
+              className="min-h-24 w-full rounded border border-slate-200 p-2 text-sm"
+            />
+          </div>
+        )}
+      </ConfirmDialog>
 
       {meetingForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
@@ -1013,10 +1086,14 @@ export default function ViewProjectPage({ projectId }: ViewProjectPageProps) {
                   }
                   className="h-9 w-full rounded border border-slate-200 px-3 text-sm"
                 >
-                  <option value="BOARD">
-                    มติคณะกรรมการบริหารคณะวิทยาศาสตร์
-                  </option>
-                  <option value="DEAN">มติคณบดี</option>
+                  {canRecordMeeting("BOARD", statusCode) && (
+                    <option value="BOARD">
+                      มติคณะกรรมการบริหารคณะวิทยาศาสตร์
+                    </option>
+                  )}
+                  {canRecordMeeting("DEAN", statusCode) && (
+                    <option value="DEAN">มติคณบดี</option>
+                  )}
                 </select>
               </div>
               <div>

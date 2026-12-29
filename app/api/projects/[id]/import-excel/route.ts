@@ -6,6 +6,7 @@ import {
   errorResponse,
   handleApiError,
 } from "@/lib/api-response";
+import { readUpload } from "@/lib/file-validation";
 
 type RouteParams = {
   params: Promise<{ id: string }>;
@@ -34,17 +35,18 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       return errorResponse("No file uploaded", 400);
     }
 
-    // Read file as Buffer
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const upload = await readUpload(file, ["xlsx", "xls", "csv"]);
+    if (!upload.ok) {
+      return errorResponse(upload.error, 400);
+    }
 
     // Update project with the file
     const updated = await prisma.project.update({
       where: { id },
       data: {
-        excelFile: buffer,
+        excelFile: upload.buffer,
         excelFileName: file.name,
-        excelFileType: file.type || "application/octet-stream",
+        excelFileType: upload.contentType,
         excelUploadedAt: new Date(),
       },
       select: {

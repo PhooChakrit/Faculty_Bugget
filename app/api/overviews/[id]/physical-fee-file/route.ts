@@ -5,6 +5,7 @@ import {
   handleApiError,
   successResponse,
 } from "@/lib/api-response";
+import { readUpload } from "@/lib/file-validation";
 import { resolveActor, actorErrorResponse } from "@/lib/actor";
 
 type RouteContext = {
@@ -16,19 +17,15 @@ type RouteContext = {
 type PhysicalFileKind = "maintenance" | "electricity";
 
 const editableStatuses = ["STATUS_6", "STATUS_7"];
-const maxFileSize = 10 * 1024 * 1024;
-
-const allowedExtensions = /\.(xlsx|xls|csv|pdf|jpg|jpeg|png)$/i;
-const allowedTypes = new Set([
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/vnd.ms-excel",
-  "text/csv",
-  "application/csv",
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "application/octet-stream",
-]);
+const allowedExtensions = [
+  "xlsx",
+  "xls",
+  "csv",
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+] as const;
 
 const fileFieldByKind = {
   maintenance: {
@@ -51,15 +48,10 @@ const fileFieldByKind = {
   },
 } as const;
 
-function parseKind(value: FormDataEntryValue | string | null): PhysicalFileKind | null {
+function parseKind(
+  value: FormDataEntryValue | string | null,
+): PhysicalFileKind | null {
   return value === "maintenance" || value === "electricity" ? value : null;
-}
-
-function isAllowedFile(file: File) {
-  return (
-    allowedExtensions.test(file.name) &&
-    allowedTypes.has(file.type || "application/octet-stream")
-  );
 }
 
 async function ensurePhysicalActor(
@@ -131,19 +123,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return errorResponse("No file uploaded", 400);
     }
 
-    if (file.size > maxFileSize) {
-      return errorResponse("ไฟล์ต้องมีขนาดไม่เกิน 10 MB", 400);
-    }
-
-    if (!isAllowedFile(file)) {
-      return errorResponse(
-        "รองรับเฉพาะไฟล์ .xlsx, .xls, .csv, .pdf, .jpg หรือ .png",
-        400,
-      );
+    const upload = await readUpload(file, allowedExtensions);
+    if (!upload.ok) {
+      return errorResponse(upload.error, 400);
     }
 
     const fields = fileFieldByKind[kind];
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const { buffer } = upload;
 
     const [updatedProject] = await prisma.$transaction([
       prisma.project.update({
@@ -151,7 +137,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         data: {
           [fields.file]: buffer,
           [fields.name]: file.name,
-          [fields.type]: file.type || "application/octet-stream",
+          [fields.type]: upload.contentType,
           [fields.uploadedAt]: new Date(),
         },
         select: {
@@ -217,8 +203,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     }
 
     const fileName =
-      (project[fields.name] as unknown as string | null) ||
-      fields.fallbackName;
+      (project[fields.name] as unknown as string | null) || fields.fallbackName;
     const contentType =
       (project[fields.type] as unknown as string | null) ||
       "application/octet-stream";

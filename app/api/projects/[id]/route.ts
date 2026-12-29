@@ -60,7 +60,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
           include: {
             actionLogs: {
               orderBy: { createdAt: "desc" },
-              take: 5,
+              take: 20,
               include: {
                 actorUser: { select: { id: true, name: true, email: true } },
               },
