@@ -94,12 +94,24 @@ export const formDataSchema = z
     customIncomeCategories: z.array(customIncomeCategorySchema).optional(),
 
     // Expenses
-    expenseRemuneration: z.string().optional(),
-    expenseSupplies: z.string().optional(),
-    expenseMaterials: z.string().optional(),
-    expenseUtilities: z.string().optional(),
-    expenseSubsidy: z.string().optional(),
-    expenseReserve: z.string().optional(),
+    expenseRemuneration: z
+      .string()
+      .min(1, "กรุณากรอกหมวดค่าตอบแทน (ใส่ 0 หากไม่มี)"),
+    expenseSupplies: z
+      .string()
+      .min(1, "กรุณากรอกหมวดค่าใช้สอย (ใส่ 0 หากไม่มี)"),
+    expenseMaterials: z
+      .string()
+      .min(1, "กรุณากรอกหมวดค่าวัสดุ (ใส่ 0 หากไม่มี)"),
+    expenseUtilities: z
+      .string()
+      .min(1, "กรุณากรอกหมวดสาธารณูปโภค (ใส่ 0 หากไม่มี)"),
+    expenseSubsidy: z
+      .string()
+      .min(1, "กรุณากรอกหมวดเงินอุดหนุน (ใส่ 0 หากไม่มี)"),
+    expenseReserve: z
+      .string()
+      .min(1, "กรุณากรอกหมวดเงินสำรอง (ใส่ 0 หากไม่มี)"),
   })
   .superRefine((data, ctx) => {
     const budgetSourceTotal =
@@ -139,6 +151,34 @@ export const formDataSchema = z
       (Number(data.expenseUtilities) || 0) +
       (Number(data.expenseSubsidy) || 0) +
       (Number(data.expenseReserve) || 0);
+
+    // รายรับ: เตือนรายช่องเมื่อกรอกรายละเอียดแล้วไม่ใส่จำนวนเงิน หรือยังไม่มีจำนวนเงินเลย
+    // (ไม่บังคับทุกแถว เพราะหัวข้อที่ไม่มีรายรับ เช่น ค่าลงทะเบียน เว้นว่างได้)
+    const incomeGroups = [
+      { path: ["incomeSupportItems"], items: data.incomeSupportItems },
+      {
+        path: ["incomeRegistrationItems"],
+        items: data.incomeRegistrationItems,
+      },
+      ...(data.customIncomeCategories || []).map((category, index) => ({
+        path: ["customIncomeCategories", index, "items"],
+        items: category.items,
+      })),
+    ];
+    const hasNoIncomeAmount = incomeGroups.every((group) =>
+      group.items.every((item) => !item.amount),
+    );
+    for (const group of incomeGroups) {
+      group.items.forEach((item, index) => {
+        if (!item.amount && (item.name.trim() || hasNoIncomeAmount)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "กรุณากรอกจำนวนเงินรายรับ",
+            path: [...group.path, index, "amount"],
+          });
+        }
+      });
+    }
 
     const isBudgetValid =
       Math.abs(budgetSourceTotal - incomeTotal) < 0.01 &&

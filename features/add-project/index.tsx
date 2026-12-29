@@ -104,11 +104,34 @@ function AddProjectContent() {
     handleSubmit,
     setValue,
     getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = methods;
 
   const watchedData = useWatch({ control: methods.control });
   const formData = watchedData as unknown as FormData;
+
+  // ข้อความยอดไม่สมดุลผูกกับช่อง budgetSourceExtGov ช่องเดียว
+  // ต้องตรวจช่องนั้นใหม่เมื่อตัวเลขช่องอื่นเปลี่ยน ไม่อย่างนั้นยอดในข้อความจะค้างค่าเก่า
+  const amounts = JSON.stringify([
+    formData.budgetSourceExtGov,
+    formData.budgetSourceExtPrivate,
+    formData.budgetSourceExtForeign,
+    formData.budgetSourceInternal,
+    formData.incomeSupportItems,
+    formData.incomeRegistrationItems,
+    formData.customIncomeCategories,
+    formData.expenseRemuneration,
+    formData.expenseSupplies,
+    formData.expenseMaterials,
+    formData.expenseUtilities,
+    formData.expenseSubsidy,
+    formData.expenseReserve,
+  ]);
+  const hasBalanceError = Boolean(errors.budgetSourceExtGov);
+  useEffect(() => {
+    if (hasBalanceError) void trigger("budgetSourceExtGov");
+  }, [amounts, hasBalanceError, trigger]);
 
   const [collaborators, setCollaborators] = useState<Collaborator[]>([
     { id: 1, name: "" },

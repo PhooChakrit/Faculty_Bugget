@@ -5,6 +5,7 @@ import {
   handleApiError,
   successResponse,
 } from "@/lib/api-response";
+import { readUpload } from "@/lib/file-validation";
 import {
   resolveActor,
   actorErrorResponse,
@@ -18,24 +19,7 @@ type RouteContext = {
 };
 
 const editableStatuses = ["STATUS_6", "STATUS_7"];
-const maxFileSize = 10 * 1024 * 1024;
-
-const allowedExtensions = /\.(pdf|doc|docx|xlsx|xls)$/i;
-const allowedTypes = new Set([
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/vnd.ms-excel",
-  "application/octet-stream",
-]);
-
-function isAllowedFile(file: File) {
-  return (
-    allowedExtensions.test(file.name) &&
-    allowedTypes.has(file.type || "application/octet-stream")
-  );
-}
+const allowedExtensions = ["pdf", "doc", "docx", "xlsx", "xls"] as const;
 
 async function ensureOwnerActor(
   id: string,
@@ -79,7 +63,10 @@ async function ensureOwnerActor(
   if (!editableStatuses.includes(project.currentStatusCode ?? "")) {
     return {
       error: Response.json(
-        { error: "แนบไฟล์รายงานได้เฉพาะโครงการที่อยู่ระหว่างดำเนินการ (State 6/7)" },
+        {
+          error:
+            "แนบไฟล์รายงานได้เฉพาะโครงการที่อยู่ระหว่างดำเนินการ (State 6/7)",
+        },
         { status: 403 },
       ),
     };
@@ -104,19 +91,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return errorResponse("No file uploaded", 400);
     }
 
-    if (file.size > maxFileSize) {
-      return errorResponse("ไฟล์ต้องมีขนาดไม่เกิน 10 MB", 400);
+    const upload = await readUpload(file, allowedExtensions);
+    if (!upload.ok) {
+      return errorResponse(upload.error, 400);
     }
 
-    if (!isAllowedFile(file)) {
-      return errorResponse(
-        "รองรับเฉพาะไฟล์ .pdf, .doc, .docx, .xlsx หรือ .xls",
-        400,
-      );
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const { buffer } = upload;
 
     const [updatedProject] = await prisma.$transaction([
       prisma.project.update({
@@ -124,7 +104,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         data: {
           reportFile: buffer,
           reportFileName: file.name,
-          reportFileType: file.type || "application/octet-stream",
+          reportFileType: upload.contentType,
           reportUploadedAt: new Date(),
         },
         select: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   canManageProject,
   isProjectOwner,
@@ -60,10 +60,40 @@ export function useMe(): MeData | null {
   return me;
 }
 
+// บทบาทที่เลือกเก็บไว้ในแท็บนี้ จะได้ไม่รีเซ็ตเมื่อเปลี่ยนหน้า
+const ROLE_STORAGE_KEY = "faculty-budget-role";
+
+function readStoredRole(): ActorRole | null {
+  try {
+    return window.sessionStorage.getItem(ROLE_STORAGE_KEY) as ActorRole | null;
+  } catch {
+    return null;
+  }
+}
+
+function storeRole(role: ActorRole) {
+  try {
+    window.sessionStorage.setItem(ROLE_STORAGE_KEY, role);
+  } catch {
+    // เบราว์เซอร์ปิด storage — ยังเลือกบทบาทในหน้านี้ได้ตามปกติ
+  }
+}
+
+const subscribeNothing = () => () => {};
+
 export function useCurrentActor(initialRole: ActorRole = "USER") {
   const me = useMe();
   // null = ยังไม่ได้เลือกเอง → ใช้ค่าเริ่มต้น (dev session: บทบาทของ mock actor ที่เลือกตอน /dev/login)
-  const [chosenRole, setRole] = useState<ActorRole | null>(null);
+  const [chosenRole, setChosenRole] = useState<ActorRole | null>(null);
+  const storedRole = useSyncExternalStore(
+    subscribeNothing,
+    readStoredRole,
+    () => null,
+  );
+  const setRole = (next: ActorRole) => {
+    storeRole(next);
+    setChosenRole(next);
+  };
 
   const isRealSession = !!me?.authRequired && !!me.user && !me.user.dev;
 
@@ -84,7 +114,12 @@ export function useCurrentActor(initialRole: ActorRole = "USER") {
     me?.user?.dev && initialRole === "USER"
       ? mockActors.find((a) => a.id === me.user?.userId)?.role
       : undefined;
-  const role = chosenRole ?? devActorRole ?? initialRole;
+  // หน้าที่ระบุบทบาทเริ่มต้นเอง (เช่นหน้าจัดการสิทธิ์) ไม่ใช้ค่าที่จำไว้
+  const role =
+    chosenRole ??
+    (initialRole === "USER" ? storedRole : null) ??
+    devActorRole ??
+    initialRole;
 
   // บทบาทที่เลือกไว้ต้องอยู่ในรายการที่มีสิทธิ์
   const effectiveRole: ActorRole = actors.some((a) => a.role === role)

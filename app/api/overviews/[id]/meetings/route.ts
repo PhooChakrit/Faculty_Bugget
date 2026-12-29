@@ -3,7 +3,8 @@ import prisma from "@/lib/prisma";
 import type { Prisma } from "@/app/generated/prisma/client";
 import { successResponse, handleApiError } from "@/lib/api-response";
 import { deleteMeetingSchema, updateMeetingsSchema } from "../../schema";
-import { resolveActor, actorErrorResponse } from "@/lib/actor";
+import { resolveActor, actorErrorResponse, ActorError } from "@/lib/actor";
+import { canRecordMeeting } from "@/lib/meeting-rules";
 import {
   ConflictError,
   conflictResponse,
@@ -89,13 +90,65 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           }
         }
 
+        // ตรวจกับสถานะล่าสุดหลังล็อกแถวแล้ว เฉพาะรายการที่เพิ่มหรือเปลี่ยนจริง
+        // (หน้าเว็บส่งมติเดิมกลับมาด้วย จึงต้องยอมให้รายการที่ไม่เปลี่ยนผ่าน)
+        const locked = await tx.project.findUniqueOrThrow({
+          where: { id },
+          select: { currentStatusCode: true, docLink: true, meetings: true },
+        });
+        const status = locked.currentStatusCode;
+
+        if (
+          typeof deanApprovalLink === "string" &&
+          deanApprovalLink.trim() !== (locked.docLink ?? "") &&
+          !canRecordMeeting("DEAN", status)
+        ) {
+          throw new ActorError(
+            400,
+            "บันทึกเอกสารอนุมัติคณบดีในสถานะปัจจุบันไม่ได้",
+          );
+        }
+
         for (const m of meetings) {
+          const existing = locked.meetings.find((row) => row.id === m.id);
+          const decision = m.decisionStatusCode || null;
+          const changed =
+            !existing ||
+            existing.type !== m.type ||
+            existing.no !== m.no ||
+            existing.date.getTime() !== new Date(m.date).getTime() ||
+            (existing.purpose ?? "") !== (m.purpose ?? "") ||
+            existing.decisionStatusCode !== decision;
+          if (!changed) continue;
+
+          if (
+            !canRecordMeeting(m.type, status) ||
+            (existing && !canRecordMeeting(existing.type, status))
+          ) {
+            throw new ActorError(
+              400,
+              m.type === "BOARD"
+                ? "บันทึกมติคณะกรรมการฯ ได้ตั้งแต่สถานะ 3 ถึง 7 เท่านั้น"
+                : "บันทึกมติคณบดีได้ตั้งแต่สถานะ 4 ถึง 7 เท่านั้น",
+            );
+          }
+          // ผลมติเป็นตัวเปลี่ยนสถานะ จึงตั้งหรือแก้ได้เฉพาะตอนอยู่สถานะ 3
+          if (
+            decision !== (existing?.decisionStatusCode ?? null) &&
+            (status !== "STATUS_3" || m.type !== "BOARD")
+          ) {
+            throw new ActorError(
+              400,
+              "กำหนดผลมติได้เฉพาะมติคณะกรรมการฯ ของโครงการในสถานะ 3",
+            );
+          }
+
           const data = {
             type: m.type,
             no: m.no,
             date: new Date(m.date),
             purpose: m.purpose || null,
-            decisionStatusCode: m.decisionStatusCode || null,
+            decisionStatusCode: decision,
           };
 
           const updated =
@@ -245,11 +298,23 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
     const meeting = await prisma.meeting.findUnique({
       where: { id: meetingId },
-      select: { projectId: true, decisionStatusCode: true },
+      select: {
+        projectId: true,
+        decisionStatusCode: true,
+        project: { select: { currentStatusCode: true } },
+      },
     });
 
     if (!meeting || meeting.projectId !== id) {
       return Response.json({ error: "Meeting not found" }, { status: 404 });
+    }
+
+    // มติที่บันทึกไว้ก่อนถึงขั้นยังลบได้ ล็อกเฉพาะโครงการที่ปิดแล้ว
+    if (meeting.project.currentStatusCode === "STATUS_8") {
+      return Response.json(
+        { error: "โครงการปิดแล้ว ลบมติไม่ได้" },
+        { status: 400 },
+      );
     }
 
     if (meeting.decisionStatusCode) {

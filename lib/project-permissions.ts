@@ -24,3 +24,14 @@ export function canManageProject(
 ): boolean {
   return isProjectOwner(project, userId) || roles.includes("งานวิจัย");
 }
+
+/** ปุ่ม "แก้ไขโครงการ": งานวิจัยเห็นทุกโครงการ เจ้าของเห็นเมื่อถูกส่งกลับแก้ไข */
+export function showEditButton(
+  role: string,
+  statusCode: string | null | undefined,
+  owns: boolean,
+): boolean {
+  return (
+    role === "งานวิจัย" || (role === "USER" && statusCode === "RECALL" && owns)
+  );
+}

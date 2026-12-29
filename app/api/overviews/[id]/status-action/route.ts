@@ -9,6 +9,7 @@ import { successResponse, handleApiError } from "@/lib/api-response";
 import { statusService } from "@/lib/status-service";
 import { StatusCode, formatStatusDisplay } from "@/lib/status-constants";
 import { actorRoles } from "@/lib/mock-actors";
+import { RETURN_ACTIONS } from "@/lib/return-reason";
 import { z } from "zod";
 
 const INTERNAL_REVIEW_CHECKED_NOTE = "INTERNAL_REVIEW_CHECKED";
@@ -31,7 +32,7 @@ const statusActionSchema = z.object({
   ]),
   actorRole: z.enum(actorRoles),
   actorUserId: z.string().min(1),
-  note: z.string().optional(),
+  note: z.string().trim().max(5000).optional(),
 });
 
 const actionTransitions: Partial<
@@ -90,6 +91,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return Response.json(
         { error: `action นี้ต้องใช้ role ${requiredRole}` },
         { status: 403 },
+      );
+    }
+
+    if (RETURN_ACTIONS.includes(payload.action) && !payload.note) {
+      return Response.json(
+        { error: "กรุณาระบุเหตุผลที่ส่งกลับแก้ไข" },
+        { status: 400 },
       );
     }
 
